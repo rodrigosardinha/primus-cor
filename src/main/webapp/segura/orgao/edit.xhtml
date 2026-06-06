@@ -1,0 +1,71 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Cadastro de órgãos"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="órgão"/>
+    <ui:param name="localizacao"
+              value="home > Cadastro de Órgãos"/>
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:messages styleClass="mensagem_erro"/>
+                        <h:form role="form" id="form_orgao">
+                            <div class="box-body">
+                                <div class="col-md-2 form-group">
+                                    <h:outputLabel value="Sigla" for="sigla"/>
+                                    <h:inputText styleClass="form-control" id="sigla"
+                                                 value="#{manterOrgaoControlador.orgao.sigla}"
+                                                 required="true" requiredMessage="O campo sigla é obrigatório"/>
+                                </div>
+                                <div class="col-md-10 form-group">
+                                    <h:outputLabel value="Nome" for="nome"/>
+                                    <h:inputText styleClass="form-control" id="nome"
+                                                 value="#{manterOrgaoControlador.orgao.nome}"
+                                                 required="true" requiredMessage="O campo nome é obrigatório"/>
+                                </div>
+                                <div class="row"/>
+                                <div class="col-md-4 form-group">
+                                    <h:outputLabel value="Contato" for="contato"/>
+                                    <h:inputText styleClass="form-control" id="contato"
+                                                 value="#{manterOrgaoControlador.orgao.contato}"/>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <h:outputLabel value="Telefone" for="telefone"/>
+                                    <h:inputText styleClass="form-control" id="telefone"
+                                                 value="#{manterOrgaoControlador.orgao.telefone}"/>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <h:outputLabel value="E-mail" for="email"/>
+                                    <h:inputText styleClass="form-control" id="email"
+                                                 value="#{manterOrgaoControlador.orgao.email}"/>
+                                </div>
+                                <div class="row"/>
+                                <div class="box-footer">
+                                    <h:commandLink action="orgao"
+                                                   immediate="true"
+                                                   styleClass="btn btn-default"
+                                                   value="Voltar"/>
+                                    <h:commandLink rendered="#{autenticador.podeAdicionarEditar(manterOrgaoControlador.modulo)}"
+                                                   action="#{manterOrgaoControlador.salvar()}"
+                                                   styleClass="btn btn-primary" value="Salvar"/>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,235 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Cadastro de Demandas" />
+	<ui:param name="header2" value="Lista" />
+	<ui:param name="link" value="demanda" />
+	<ui:param name="localizacao" value="Cadastro de Demandas" />
+
+	<ui:define name="content">
+
+		<!-- Full Width Column -->
+
+		<!-- Main content -->
+		<section class="content">
+		<div class="row botao_suspenso">
+			<h:form>
+				<div class="col-md-12">
+
+					<h:commandLink
+						rendered="#{autenticador.podeAdicionarEditar(manterDemandaControlador.modulo)}"
+						action="#{manterDemandaControlador.nova()}">
+						<span class="btn btn-primary btn-xs"><i
+							class="fa fa-plus-circle" /> <b>Nova</b> </span>
+					</h:commandLink>
+				</div>
+			</h:form>
+		</div>
+		<div class="row">
+               <div class="col-xs-12">
+                   <div class="box">
+                       <div class="box-body">
+                           <div class="row">
+                               <h:form id="formFiltro">
+
+                                   <!-- Data de Início/Fim -->
+									<div class="col-md-1" style="font-size: 0.9em">
+										<b>Filtros: </b>
+									</div>
+                                   <div class="col-md-11" style="font-size: 0.9em">
+										<p:remoteCommand name="filtrar" action="#{manterDemandaControlador.atualizarListaDemanda}" update=":form_demanda"/>
+										
+                                       <h:outputLabel value="Início" for="inicio" />
+                                       <p:inplace widgetVar="inplace_inicio" editor="true"
+                                                  styleClass="inplace_filtro" id="inplace_inicio">
+                                           <p:ajax event="save" oncomplete="filtrar();"
+                                                   update="inplace_inicio" />
+                                           <f:facet name="output">
+                                               <h:outputText value="#{manterDemandaControlador.inicio}"
+                                                             rendered="#{manterDemandaControlador.inicio != null}">
+                                                   <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+                                               </h:outputText>
+                                               <h:outputText value="Vazio"
+                                                             rendered="#{manterDemandaControlador.inicio == null}" />
+                                           </f:facet>
+                                           <f:facet name="input">
+                                               <p:calendar id="inicio"
+                                                           value="#{manterDemandaControlador.inicio}"
+                                                           pattern="dd/MM/yyyy HH:mm">
+                                               </p:calendar>
+                                           </f:facet>
+                                       </p:inplace>
+
+                                       <h:outputLabel value="Fim" for="fim" />
+                                       <p:inplace widgetVar="inplace_fim" editor="true"
+                                                  styleClass="inplace_filtro" id="inplace_fim">
+                                           <p:ajax event="save" oncomplete="filtrar();"
+                                                   update="inplace_fim" />
+                                           <f:facet name="output">
+                                               <h:outputText value="#{manterDemandaControlador.fim}"
+                                                             rendered="#{manterDemandaControlador.fim != null}">
+                                                   <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+                                               </h:outputText>
+                                               <h:outputText value="Vazio"
+                                                             rendered="#{manterDemandaControlador.fim == null}" />
+                                           </f:facet>
+                                           <f:facet name="input">
+                                               <p:calendar id="fim" value="#{manterDemandaControlador.fim}"
+                                                           pattern="dd/MM/yyyy HH:mm">
+                                               </p:calendar>
+                                           </f:facet>
+                                       </p:inplace>
+                                       
+                                       <h:outputLabel value="Responsável" for="responsavel" />
+                                        <p:inplace id="inplace_responsavel" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText value="#{manterDemandaControlador.orgao != null ? manterDemandaControlador.orgao.sigla:'Todos'}" />
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:selectOneMenu hideNoSelectionOption="false"
+                                                                 id="responsavel"
+                                                                 value="#{manterDemandaControlador.orgao}"
+                                                                 style="width:10em; display:inline;"
+                                                                 styleClass="form-control" converter="#{orgaoConverter}">
+                                                    <f:selectItem itemLabel="Nenhum" noSelectionOption="true"
+                                                                  value="#{null}" />
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{manterDemandaControlador.obterOrgaos()}"
+                                                                   var="_orgao" itemLabel="#{_orgao.sigla}"
+                                                                   itemValue="#{_orgao}" />
+                                                    <p:ajax process="@this" oncomplete="filtrar();"
+                                                            update="inplace_responsavel" />
+                                                </h:selectOneMenu>
+                                            </f:facet>
+                                        </p:inplace>
+								</div>
+							</h:form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<div class="box-body table-responsive no-padding">
+						<h:form id="form_demanda">
+							<p:poll interval="30" update="lista_demanda"
+								listener="#{manterDemandaControlador.atualizarListaDemanda()}" />
+
+							<p:dataTable var="_demanda"
+								value="#{manterDemandaControlador.obterLista()}"
+								tableStyleClass="table table-bordered table-striped"
+								rowStyleClass="#{_demanda.colorCss}" paginatorPosition="bottom"
+								paginator="true" rows="25" id="lista_demanda">
+								<p:column style="width:35px;">
+									<h:outputText styleClass="fa #{_demanda.tipo.icone}"
+										title="#{_demanda.tipo.label}" />
+									<span class="icone_de_atencao fa #{_demanda.criticidade.icone}" style="display:#{_demanda.criticidade.label == 'Normal'?'none':''}"
+										title="Criticidade #{_demanda.criticidade.label}" />
+									<p:commandLink  actionListener="#{manterDemandaControlador.selecionar(_demanda)}" update=":form_arquivos" oncomplete="PF('dialogArquivos').show();"><span class="fa fa-files-o"
+										title="Arquivos" />
+									</p:commandLink>
+								</p:column>
+								<p:column style="width:55px" headerText="Nº">
+									<h:outputText value="#{_demanda.id}" title="#{_demanda.id}"/>
+								</p:column>
+								<p:column headerText="Início" style="width:10em;">
+									<h:outputText value="#{_demanda.inicio}" title="Tempo gasto #{_demanda.tempoGastoFormatado()}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+									</h:outputText>
+								</p:column>
+								<p:column headerText="Descrição" resizable="true" width="25%">
+									<h:outputText value="#{_demanda.descricao}" style="white-space:pre-line;"/>
+								</p:column>
+								<p:column headerText="Resolução" resizable="true" width="25%">
+									<h:outputText value="#{_demanda.resolucao}" style="white-space:pre-line;"/>
+								</p:column>
+								<p:column headerText="Status" style="width:5em;">
+									<h:outputText value="#{_demanda.status.label}" />
+								</p:column>
+								<p:column headerText="Região" styleClass="hidden-xs hidden-sm">
+									<h:outputText value="#{_demanda.regiao.descricao}" />
+								</p:column>
+								<p:column headerText="Ações" styleClass="column-list-view-acao" style="width:auto;">
+									<h:commandLink title="Enviar para o Telegram"
+												   rendered="#{autenticador.podeVer(manterDemandaControlador.modulo)}"
+												   action="#{manterDemandaControlador.enviarParaTelegram(_demanda)}"
+												   onclick="if (!confirm('Confirma o envio para o Telegram?')) return false">
+										<span class="btn btn-primary btn-facebook btn-list-view"><i
+												class="ion-android-send" /></span>
+									</h:commandLink>
+									<h:commandLink title="Editar"
+										rendered="#{autenticador.podeAdicionarEditar(manterDemandaControlador.modulo)}"
+										action="#{manterDemandaControlador.editar(_demanda)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+											class="ion-edit" /></span>
+									</h:commandLink>
+									<h:commandLink title="Comentários"
+										action="#{manterDemandaControlador.comentar(_demanda)}">
+										<span class="btn btn-primary btn-warning btn-list-view"><i
+											class="fa fa-comments"/></span>
+									</h:commandLink>
+									<h:commandLink title="Excluir" rendered="#{manterDemandaControlador.podeSalvarDemanda(_demanda)}"
+										onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+										action="#{manterDemandaControlador.remover(_demanda)}">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+											class="ion-trash-a" /></span>
+									</h:commandLink>
+									<p:commandLink
+										rendered="#{autenticador.podeAdicionarEditar(manterDemandaControlador.modulo)}"
+										title="Contatos"
+										action="#{manterDemandaControlador.setDemanda(_demanda)}"
+										oncomplete="PF('dialogContatos').show();"
+										update=":form_contatos:dlgContatos" >
+											<span class="btn btn-primary btn-white btn-list-view"><i
+											class="fa fa-users" /></span>
+										</p:commandLink>
+								</p:column>
+							</p:dataTable>
+						</h:form>
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+		</section>
+		<!-- /.content -->
+		<h:form id="form_contatos">
+			<p:dialog
+				header="#{manterDemandaControlador.getTituloDialogContatos()}"
+				id="dlgContatos" widgetVar="dialogContatos" width="600px">
+				<p:dataTable id="listaContatos"
+					value="#{manterDemandaControlador.obterEscalaDoDia()}"
+					var="_escala">
+					<p:column headerText="Nome">
+						<h:outputText
+							value="#{_escala.contato.nome} (#{_escala.contato.orgao.sigla})">
+						</h:outputText>
+					</p:column>
+					<p:column headerText="Telefone">
+						<h:outputText value="#{_escala.contato.telefonesTexto}">
+						</h:outputText>
+					</p:column>
+					<p:column headerText="Cargo/Tipo">
+						<h:outputText value="#{_escala.contato.cargo}" />/
+						<h:outputText value="#{_escala.contato.tipo.descricao}" />
+					</p:column>
+				</p:dataTable>
+			</p:dialog>
+		</h:form>
+		
+		<ui:include src="./dlg_arquivos.xhtml" />
+		
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faces-config version="2.0" xmlns="http://java.sun.com/xml/ns/javaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+        http://java.sun.com/xml/ns/javaee
+        http://java.sun.com/xml/ns/javaee/web-facesconfig_2_0.xsd">
+
+	<navigation-rule>
+		<!-- Home -->
+		<navigation-case>
+			<from-outcome>home</from-outcome>
+			<to-view-id>/segura/index.xhtml</to-view-id>
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>login</from-outcome>
+			<to-view-id>/login.xhtml</to-view-id>
+		</navigation-case>
+
+		<!-- Navegação do módulo evento -->
+		<navigation-case>
+			<from-outcome>evento</from-outcome>
+			<to-view-id>/segura/evento/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>evento_edit</from-outcome>
+			<to-view-id>/segura/evento/edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>evento_view</from-outcome>
+			<to-view-id>/segura/evento/view.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Navegação do módulo atividade -->
+		<navigation-case>
+			<from-outcome>atividade_edit</from-outcome>
+			<to-view-id>/segura/atividade/edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>atividade_novo</from-outcome>
+			<to-view-id>/segura/atividade/edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>atividade</from-outcome>
+			<to-view-id>/segura/atividade/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>atividade_comentario</from-outcome>
+			<to-view-id>/segura/atividade/comentario.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Navegação do módulo Monitorar Eventos -->
+		<navigation-case>
+			<from-outcome>monitoramento_evento</from-outcome>
+			<to-view-id>/segura/monitoramento/index.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+		<!-- Demanda -->
+		<navigation-case>
+			<from-outcome>demanda</from-outcome>
+			<to-view-id>/segura/demanda/demanda_lista.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>demanda_edit</from-outcome>
+			<to-view-id>/segura/demanda/demanda_edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>demanda_comentario</from-outcome>
+			<to-view-id>/segura/demanda/demanda_comentario.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Instalação -->
+		<navigation-case>
+			<from-outcome>instalacao</from-outcome>
+			<to-view-id>/segura/instalacao/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>instalacao_edit</from-outcome>
+			<to-view-id>/segura/instalacao/edit.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Contato -->
+		<navigation-case>
+			<from-outcome>contato</from-outcome>
+			<to-view-id>/segura/contato/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>contato_edit</from-outcome>
+			<to-view-id>/segura/contato/edit.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Usuário -->
+		<navigation-case>
+			<from-outcome>usuario</from-outcome>
+			<to-view-id>/segura/usuario/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>usuario_edit</from-outcome>
+			<to-view-id>/segura/usuario/edit.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Escala -->
+		<navigation-case>
+			<from-outcome>escala_por_data</from-outcome>
+			<to-view-id>/segura/escala/data.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Workspace -->
+		<navigation-case>
+			<from-outcome>workspace</from-outcome>
+			<to-view-id>/segura/workspace/workspace_lista.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>workspace_edit</from-outcome>
+			<to-view-id>/segura/workspace/workspace_edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>workspace_permissoes</from-outcome>
+			<to-view-id>/segura/workspace/workspace_permissoes.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Aviso -->
+		<navigation-case>
+			<from-outcome>aviso</from-outcome>
+			<to-view-id>/segura/aviso/edit.xhtml</to-view-id>
+		</navigation-case>
+
+		<!-- Notificação -->
+		<navigation-case>
+			<from-outcome>notificacao</from-outcome>
+			<to-view-id>/segura/notificacao/index.xhtml</to-view-id>
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>notificacao_edit</from-outcome>
+			<to-view-id>/segura/notificacao/edit.xhtml</to-view-id>
+		</navigation-case>
+
+		<!--Órgão-->
+		<navigation-case>
+			<from-outcome>orgao_edit</from-outcome>
+			<to-view-id>/segura/orgao/edit.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>orgao</from-outcome>
+			<to-view-id>/segura/orgao/index.xhtml</to-view-id>
+		</navigation-case>
+
+		<!-- Programação -->
+		<navigation-case>
+			<from-outcome>programacao</from-outcome>
+			<to-view-id>/segura/programacao/index.xhtml</to-view-id>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>programacao_edit</from-outcome>
+			<to-view-id>/segura/programacao/edit.xhtml</to-view-id>
+		</navigation-case>
+		<!-- Consultas -->
+		<navigation-case>
+			<from-outcome>consulta_keyword</from-outcome>
+			<to-view-id>/segura/consultas/porPalavraChave.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>consulta</from-outcome>
+			<to-view-id>/segura/consulta/index.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+
+		<navigation-case>
+			<from-outcome>consulta_log</from-outcome>
+			<to-view-id>/segura/log/index.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+		
+		<navigation-case>
+			<from-outcome>dashboard</from-outcome>
+			<to-view-id>/segura/dashboard/index.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+
+		<!--Grupo de Permissões-->
+		<navigation-case>
+			<from-outcome>grupo_de_permissoes</from-outcome>
+			<to-view-id>/segura/grupoPermissao/index.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+		<navigation-case>
+			<from-outcome>grupo_de_permissoes_edit</from-outcome>
+			<to-view-id>/segura/grupoPermissao/edit.xhtml</to-view-id>
+		</navigation-case>
+	</navigation-rule>
+</faces-config>
+

@@ -1,0 +1,270 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Cadastro de Atividades" />
+	<ui:param name="header2" value="Lista" />
+	<ui:param name="link" value="atividade" />
+	<ui:param name="localizacao" value="Cadastro de Atividades" />
+
+	<ui:define name="content">
+
+		<!-- Full Width Column -->
+
+		<!-- Main content -->
+		<section class="content">
+		<div class="row botao_suspenso">
+			<h:form>
+				<div class="col-md-12">
+
+					<h:commandLink
+						rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+						action="#{manterAtividadeControlador.novo(autenticador.usuario.workspaceSelecionado)}">
+						<span class="btn btn-primary btn-xs"><i class="fa fa-plus-circle" /> <b>Nova atividade</b> </span>
+					</h:commandLink>
+					
+					<p:commandLink onclick="PF('dialogProgramacao').show();" 
+						update=":form_programacao" 
+						actionListener="#{manterAtividadeControlador.inicializarProgramacao()}"
+						rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}" >
+						<span class="btn btn-primary btn-xs"><i class="fa fa-bars" /> <b>Programação</b> </span>
+					</p:commandLink>
+
+				</div>
+			</h:form>
+		</div>
+		
+		<div class="row">
+               <div class="col-xs-12">
+                   <div class="box">
+                       <div class="box-body">
+                           <div class="row">
+                               <h:form id="formFiltro">
+
+                                   <!-- Data de Início/Fim -->
+									<div class="col-md-1" style="font-size: 0.9em">
+										<b>Filtros: </b>
+									</div>
+                                   <div class="col-md-11" style="font-size: 0.9em">
+										<p:remoteCommand name="filtrar" action="#{manterAtividadeControlador.buscarAtividades}" update=":atividade_lista"/>
+										
+                                       <h:outputLabel value="Início" for="inicio" />
+                                       <p:inplace widgetVar="inplace_inicio" editor="true"
+                                                  styleClass="inplace_filtro" id="inplace_inicio">
+                                           <p:ajax event="save" oncomplete="filtrar();"
+                                                   update="inplace_inicio" />
+                                           <f:facet name="output">
+                                               <h:outputText value="#{manterAtividadeControlador.inicio}"
+                                                             rendered="#{manterAtividadeControlador.inicio != null}">
+                                                   <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+                                               </h:outputText>
+                                               <h:outputText value="Vazio"
+                                                             rendered="#{manterAtividadeControlador.inicio == null}" />
+                                           </f:facet>
+                                           <f:facet name="input">
+                                               <p:calendar id="inicio"
+                                                           value="#{manterAtividadeControlador.inicio}"
+                                                           pattern="dd/MM/yyyy HH:mm">
+                                               </p:calendar>
+                                           </f:facet>
+                                       </p:inplace>
+
+                                       <h:outputLabel value="Fim" for="fim" />
+                                       <p:inplace widgetVar="inplace_fim" editor="true"
+                                                  styleClass="inplace_filtro" id="inplace_fim">
+                                           <p:ajax event="save" oncomplete="filtrar();"
+                                                   update="inplace_fim" />
+                                           <f:facet name="output">
+                                               <h:outputText value="#{manterAtividadeControlador.fim}"
+                                                             rendered="#{manterAtividadeControlador.fim != null}">
+                                                   <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+                                               </h:outputText>
+                                               <h:outputText value="Vazio"
+                                                             rendered="#{manterAtividadeControlador.fim == null}" />
+                                           </f:facet>
+                                           <f:facet name="input">
+                                               <p:calendar id="fim" value="#{manterAtividadeControlador.fim}"
+                                                           pattern="dd/MM/yyyy HH:mm">
+                                               </p:calendar>
+                                           </f:facet>
+                                       </p:inplace>
+                                       
+                                       <h:outputLabel value="Responsável" for="responsavel" />
+                                        <p:inplace id="inplace_responsavel" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText
+                                                    value="#{manterAtividadeControlador.orgao != null ? manterAtividadeControlador.orgao.sigla:'Todos'}" />
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:selectOneMenu hideNoSelectionOption="false"
+                                                                 id="responsavel"
+                                                                 value="#{manterAtividadeControlador.orgao}"
+                                                                 style="width:10em; display:inline;"
+                                                                 styleClass="form-control" converter="#{orgaoConverter}">
+                                                    <f:selectItem itemLabel="Nenhum" noSelectionOption="true"
+                                                                  value="#{null}" />
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{manterAtividadeControlador.obterOrgaos()}"
+                                                                   var="_orgao" itemLabel="#{_orgao.sigla}"
+                                                                   itemValue="#{_orgao}" />
+                                                    <p:ajax process="@this" oncomplete="filtrar();"
+                                                            update="inplace_responsavel" />
+                                                </h:selectOneMenu>
+                                            </f:facet>
+                                        </p:inplace>
+								</div>
+							</h:form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+
+					<div class="box-body table-responsive no-padding">
+						<h:form id="atividade_lista">
+							<p:dataTable var="_atividade"
+								value="#{manterAtividadeControlador.obterLista()}"
+								tableStyleClass="table table-bordered table-striped"
+								paginatorPosition="bottom" paginator="true" rows="15">
+								<p:column headerText="Inicio" style="width:130px;">
+									<h:outputText value="#{_atividade.inicio}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+									</h:outputText>
+								</p:column>
+								<p:column width="20px;">
+									<p:commandLink  
+										actionListener="#{manterAtividadeControlador.selecionar(_atividade)}" update=":form_arquivos_atividade" oncomplete="PF('dialogArquivosAtividade').show();">
+										<span class="fa fa-files-o" title="Arquivos" />
+									</p:commandLink>
+								</p:column>
+								<p:column headerText="Responsável" style="width:90px;">
+									<h:outputText value=" #{_atividade.responsavel.sigla}"/>
+								</p:column>
+								<p:column headerText="Descricao">
+									<h:outputText value="#{_atividade.descricao}" style="white-space:pre-line;"/>
+								</p:column>
+								<p:column headerText="Tipo" style="width:120px;">
+                                                                    <h:outputText value="#{_atividade.tipoAtividade.descricao}" />
+								</p:column>
+								<p:column headerText="Status" style="width:120px;">
+									<h:outputText value="#{_atividade.status.label}" />
+								</p:column>
+
+								<p:column headerText="Ações" styleClass="column-list-view-acao" style="width:180px;">
+									<h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+										action="#{manterAtividadeControlador.editar(_atividade)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+											class="ion-edit" /></span>
+									</h:commandLink>
+									<h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+										action="#{manterAtividadeControlador.copiar(_atividade)}">
+										<span class="btn btn-primary btn-list-view"><i
+											class="ion-ios-browsers" /></span>
+									</h:commandLink>
+									<h:commandLink title="Comentários"
+										action="#{manterAtividadeControlador.comentar(_atividade)}">
+										<span class="btn btn-primary btn-warning btn-list-view" style="position:relative;">
+											<span class="badge" style="color:white;background-color: red;"><h:outputText value="#{_atividade.numeroDeComentarios}"/></span>
+											<i class="fa fa-comments"></i>
+										</span>
+									</h:commandLink>
+									<p:commandLink
+                                        rendered="#{autenticador.podeExcluir(manterAtividadeControlador.modulo)}"
+										onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+                                        action="#{manterAtividadeControlador.remover(_atividade)}" ajax="false">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+											class="ion-trash-a" /></span>
+									</p:commandLink>
+								</p:column>
+							</p:dataTable>
+						</h:form>
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+		</section>
+		<!-- /.content -->
+		<ui:include src="./dlg_arquivos.xhtml" />
+		
+		<p:dialog header="Programação" id="dlgProgramacao" widgetVar="dialogProgramacao" width="800px">
+			<h:form id="form_programacao">
+			<h:messages id="msg_prgs"/>
+				<div style="max-height: 400px; overflow-y: auto;">
+	               	<div class="col-xs-12">
+						<div class="col-md-6">
+							<h:outputLabel value="Programação" for="programacao" />
+							<h:selectOneMenu hideNoSelectionOption="false"
+								id="programacao"
+								value="#{manterAtividadeControlador.programacaoSelecionada}"
+								styleClass="form-control" converter="#{entityConverter}">
+								<f:selectItem itemLabel="Nenhuma" noSelectionOption="true"
+									value="#{null}" />
+								<f:selectItems
+									value="#{manterAtividadeControlador.obterProgramacoesSobDemanda()}"
+									var="_programacao" itemLabel="#{_programacao.nome}"
+									itemValue="#{_programacao}" />
+								<p:ajax update="atividadesProgramacao msg_prgs" listener="#{manterAtividadeControlador.atualizarDataAtividade()}" process="@this dataReferencia"/>
+							</h:selectOneMenu>
+						</div>
+						<div class="col-md-4">
+							<h:outputLabel value="Iniciar às " for="dataReferencia" />
+	                        <p:calendar id="dataReferencia"
+	                                    value="#{manterAtividadeControlador.dataReferenciaDaProgramacao}"
+	                                    pattern="dd/MM/yyyy HH:mm">
+								<p:ajax event="dateSelect" update="atividadesProgramacao msg_prgs" listener="#{manterAtividadeControlador.atualizarDataAtividade()}" process="programacao @this"/>
+								<p:ajax event="change" update="atividadesProgramacao msg_prgs" listener="#{manterAtividadeControlador.atualizarDataAtividade()}" process="programacao @this"/>
+	                        </p:calendar>
+						
+						</div>
+						<div class="row" />
+						
+						<div class="col-md-12">
+							<p:dataTable var="_atividade" id="atividadesProgramacao"
+								value="#{manterAtividadeControlador.programacaoSelecionada.atividadesOrdenada}"
+								tableStyleClass="table table-bordered table-striped"
+								paginatorPosition="bottom" paginator="true" rows="15">
+								<p:column headerText="Inicio" style="width:130px;">
+									<h:outputText value="#{_atividade.inicio}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+									</h:outputText>
+								</p:column>
+								<p:column headerText="Responsável" style="width:90px;">
+									<h:outputText value=" #{_atividade.responsavel.sigla}"/>
+								</p:column>
+								<p:column headerText="Descricao">
+									<h:outputText value="#{_atividade.descricao}" style="white-space:pre-line;"/>
+								</p:column>
+								<p:column headerText="Tipo" style="width:120px;">
+									<h:outputText value="#{_atividade.tipoAtividade.descricao}" />
+								</p:column>
+							</p:dataTable>
+						
+						</div>
+						<div class="row" />
+						<div class="col-md-12">
+							<h:commandLink style="color: #fff;"
+								update=":atividade_lista msg_prgs"
+								rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}"
+								action="#{manterAtividadeControlador.adicionarAtividadesDaProgramacao()}"
+								styleClass="btn btn-primary" value="Adicionar atividades" />						
+						</div>
+					</div>
+				</div>
+			</h:form>
+		</p:dialog>
+		
+	</ui:define>
+</ui:composition>

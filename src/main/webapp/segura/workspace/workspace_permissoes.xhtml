@@ -1,0 +1,140 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Cadastro de Workspace" />
+    <ui:param name="header2" value="Permissões" />
+    <ui:param name="link" value="workspace" />
+    <ui:param name="localizacao" value="Cadastro de Workspace" />
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+
+                <div class="col-xs-12">
+
+                    <div class="box">
+                        
+                        <!-- form start -->
+                        <h:form role="form" id="form_workspace" prependId="false">
+							<h:messages id="msg_form" styleClass="mensagem_erro" />
+                            <div class="box-body">
+                                <div class="form-group">
+                                    <h:outputLabel value="Título" for="titulo" />
+                                    <h:outputText styleClass="form-control" id="titulo" required="true" requiredMessage="Campo Título é obrigatório."
+                                                 value="#{manterWorkspaceControlador.workspace.titulo}" />
+                                </div>
+                                <div class="row" />
+                                
+                                <div class="col-md-3 form-group">
+									<p:outputLabel value="Órgão" for="orgao" />
+									<h:selectOneMenu hideNoSelectionOption="false" id="orgao"
+										converter="#{entityConverter}"
+										value="#{manterWorkspaceControlador.acesso.orgao}"
+										styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+										<f:selectItem itemLabel="..." />
+										<f:selectItems noSelectionValue="Selecione..."
+											value="#{manterWorkspaceControlador.orgaos}"
+											var="_orgao" itemLabel="#{_orgao.sigla}"
+											itemValue="#{_orgao}" />
+										<p:ajax update="usuario" listener="#{manterWorkspaceControlador.limparUsuario()}"/>											
+									</h:selectOneMenu>
+                                </div>
+                                <div class="col-md-3 form-group">
+									<p:outputLabel value="Usuário" for="usuario" />
+        							<p:autoComplete 
+        								style="display:block; width:100%"
+        								id="usuario" forceSelection="true"
+        								converter="#{entityConverter}"
+        								var="_usuario" itemLabel="#{_usuario.nome}" itemValue="#{_usuario}" 
+        								value="#{manterWorkspaceControlador.acesso.usuario}" 
+        								completeMethod="#{manterWorkspaceControlador.completeText}">
+        								<p:ajax update="orgao" listener="#{manterWorkspaceControlador.limparOrgao()}"/>
+       								 </p:autoComplete>
+                                </div>
+                                <div class="col-md-3 form-group">
+									<p:outputLabel value="Grupo" for="grupo" />
+									<h:selectOneMenu hideNoSelectionOption="false" id="grupo"
+										converter="#{entityConverter}"
+										value="#{manterWorkspaceControlador.acesso.grupoDePermissoes}"
+										styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+										<f:selectItem itemLabel="..." />
+										<f:selectItems noSelectionValue="Selecione..."
+											value="#{manterWorkspaceControlador.grupoDePermissoes}"
+											var="_grupo" itemLabel="#{_grupo.nome}"
+											itemValue="#{_grupo}" />
+									</h:selectOneMenu>
+                                </div>
+                                
+                                <div class="col-md-3 form-group">
+                                	<br />
+                                	<p:commandLink actionListener="#{manterWorkspaceControlador.adicionarAcesso()}"
+                                					update="table_permissoes msg_form"
+                                                    styleClass="btn btn-default">
+                                                   <i class="fa fa-plus"/>
+									</p:commandLink>
+                                </div>
+                                
+                                <div class="row" />
+                                
+                                <div class="col-md-8">
+	                                <p:dataTable id="table_permissoes"
+	                                	value="#{manterWorkspaceControlador.workspace.acessos}" 
+	                                	var="_acesso"
+	                                	tableStyleClass="table table-bordered table-striped"
+	                                    paginatorPosition="bottom">
+	                                    
+	                                	<p:column headerText="Grupo">
+	                                		<h:outputText value="#{_acesso.grupoDePermissoes.nome}" />
+	                                	</p:column>
+	                                	<p:column headerText="Órgão/Usuário">
+	                                		<h:outputText value="#{_acesso.orgao.sigla}"/>
+	                                		<h:outputText value="#{_acesso.usuario.nome}"/>
+	                                	</p:column>
+	                                	<p:column headerText="Ação" styleClass="column-list-view-acao">
+	                                		<p:commandLink update="table_permissoes"
+		                                        onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+		                                        actionListener="#{manterWorkspaceControlador.removerAcesso(_acesso)}">
+												<span class="btn btn-primary btn-danger btn-list-view"><i
+		                                                class="ion-trash-a"/></span>
+		                                	</p:commandLink>
+	                                	</p:column>
+	                                </p:dataTable>
+                                </div>
+                                <div class="row"/>
+                                
+                            </div>
+
+                            <!-- /.box-body -->
+                            
+                            <div class="row"/>
+
+                            <div class="box-footer">
+                                <h:commandLink styleClass="btn btn-default" value="Voltar"
+                                               action="workspace_lista.xhtml" />
+                                <h:commandLink rendered="#{autenticador.podeAdicionarEditar(manterWorkspaceControlador.modulo)}"
+                                                action="#{manterWorkspaceControlador.salvar()}"
+                                                styleClass="btn btn-primary" value="Salvar" />
+                            </div>
+                            
+                            
+                        </h:form>
+
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

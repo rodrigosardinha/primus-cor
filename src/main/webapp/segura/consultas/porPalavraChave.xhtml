@@ -1,0 +1,123 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Consulta" />
+	<ui:param name="header2" value="Lista" />
+	<ui:param name="localizacao"
+		value="home > Consulta > Atividades e Demandas" />
+
+	<ui:define name="content">
+	<style>
+		.destaque {
+			background-color: rgba(255,0,0,0.8);
+		}
+	</style>
+		<!-- Full Width Column -->
+
+		<!-- Main content -->
+		<section class="content">
+
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<div class="box-body">
+						<div class="row">
+							<h:form id="formFiltro" role="form">
+								<div class="col-md-12">
+									<!-- Data de Início/Fim -->
+									<div class="col-md-2" style="font-size: 0.9em">
+										<b>Pesquisar por: </b>
+									</div>
+									<div class="row"/>
+									<div class="col-md-2">
+										<h:outputLabel value="Início" for="inicio" /><br/>
+										<p:calendar id="inicio"
+											required="true" requiredMessage="Data de início é obrigatória"
+											value="#{consultaPorPalavraChaveControlador.inicio}"
+											pattern="dd/MM/yyyy HH:mm">
+										</p:calendar>
+									</div>
+									<div class="form-group col-md-2">
+										<h:outputLabel value="Fim" for="fim" /><br/>
+										<p:calendar id="fim"
+											required="true" requiredMessage="Data de fim é obrigatória"
+											value="#{consultaPorPalavraChaveControlador.fim}"
+											pattern="dd/MM/yyyy HH:mm">
+										</p:calendar>
+									</div>
+									<div class="form-group col-md-6" >
+										<h:outputLabel value="Palavras" for="palavras" /> 
+										<i><h:outputText id="dica" value="(separe as palavras por vírgula para busca de termos  )"/></i>
+										<p:tooltip for="dica" escape="false">
+											<i>Exemplo 1 - Busca exata:</i> <br/>
+											Palavras: manifestação no centro  <br/> 
+											Resultado: <b>Manifestação no centro</b> ... <br/>
+											<br/>
+											<i>Exemplo 2 - Busca de termos:</i><br/>
+											Palavras: manifestação,centro  <br/> 
+											Resultado: <b>Manifestação</b> de estudantes no <b>centro</b> ... <br/> 
+										</p:tooltip>
+										<h:inputText 
+											id="palavras"
+											onblur="this.value = this.value.toLowerCase();" 
+											value="#{consultaPorPalavraChaveControlador.keyword}" 
+											styleClass="form-control" 
+											required="true" requiredMessage="Digite pelo menos uma palavra para a busca" 
+											validatorMessage="Para executar a busca será preciso mínimo 3 caracteres">
+											<f:validateLength minimum="3"/>
+										</h:inputText>
+										<h:message for="palavras" style="color:red"/>
+									</div>							
+									<div class="col-md-1" style="vertical-align: middle; padding-top:24px;">
+										<h:commandLink action="#{consultaPorPalavraChaveControlador.buscar()}" styleClass="btn btn-primary"><i class="fa fa-search"/></h:commandLink>
+									</div>		
+								</div>
+							</h:form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<div class="box-body table-responsive no-padding">
+						<h:form id="atividade_lista">
+							<ui:repeat var="task" value="#{consultaPorPalavraChaveControlador.resultados}">
+								<div class="callout callout-info" style="background-color: rgb(230,230,230)!important; color:rgba(0,0,0,0.8) !important;">
+					              <p>
+					              	<h:commandLink style="color:black;" action="#{consultaPorPalavraChaveControlador.detalhes(task)}" >
+						              	<span class="fa #{task.className=='Atividade'?'fa-calendar-o':task.tipo.icone}" title="#{task.className}" />
+					              	</h:commandLink> 
+					              	<b><h:outputText value="#{task.inicio}" > <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/> </h:outputText> - 
+					              		<h:outputText value="#{task.descricao}" escape="false" style="white-space:pre-line;"/>
+					              	</b>
+					              </p>
+					              <div style="padding-left: 20px;">
+						              <ui:repeat var="comentario" value="#{consultaPorPalavraChaveControlador.pegarComentarios(task)}">
+						              	<div style="display:block; width:100%;">
+						              		<i class="fa fa-comment" aria-hidden="true" style="margin-left: -10px;padding-right:5px;"></i> <h:outputText value="#{comentario.texto}" escape="false" style="white-space:pre-line;"/>
+						              	</div>
+						              </ui:repeat>
+					              </div>
+					            </div>
+							</ui:repeat>
+						</h:form>
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+		</section>
+		<!-- /.content -->
+	</ui:define>
+</ui:composition>
+

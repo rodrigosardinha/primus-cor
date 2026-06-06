@@ -1,0 +1,124 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Cadastro de contatos"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="contato"/>
+    <ui:param name="localizacao"
+              value="home > Cadastro de Contatos"/>
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:form role="form" id="form_contato">
+                            <h:messages/>
+
+                            <div class="box-body">
+                                <div class="col-md-6 form-group">
+                                    <h:outputLabel value="Nome" for="nome"/>
+                                    <h:inputText styleClass="form-control" id="nome"
+                                                 value="#{manterContatoControlador.contato.nome}"
+                                                 required="true" requiredMessage="O campo nome é obrigatório"/>
+                                </div>
+                                <div class="row"/>
+                                <!-- Fazer a quebra de linha -->
+
+                                <div class="col-md-6 form-group">
+                                    <h:outputLabel value="Tipo" for="tipo"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="tipo"
+                                                     value="#{manterContatoControlador.contato.tipo}"
+                                                     styleClass="form-control" converter="#{tipoContatoConverter}">
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterContatoControlador.obterTiposContato()}"
+                                                       var="tipo" itemLabel="#{tipo.descricao}" itemValue="#{tipo}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="col-md-6 form-group">
+                                    <h:outputLabel value="Cargo" for="cargo"/>
+                                    <h:inputText styleClass="form-control" id="cargo"
+                                                 value="#{manterContatoControlador.contato.cargo}"/>
+
+                                </div>
+
+                                <div class="col-md-12 form-group">
+                                    <h:outputLabel value="Orgão" for="orgao"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="orgao"
+                                                     value="#{manterContatoControlador.contato.orgao}"
+                                                     styleClass="form-control" converter="#{orgaoConverter}">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterContatoControlador.obterOrgaos()}" var="_orgao"
+                                                       itemLabel="#{_orgao.sigla} - #{_orgao.nome}"
+                                                       itemValue="#{_orgao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="col-md-12 form-group">
+                                    <h:outputLabel value="e-mail" for="email"/>
+                                    <h:inputText styleClass="form-control" id="email"
+                                                 value="#{manterContatoControlador.contato.email}"/>
+                                </div>
+
+                                <div class="col-md-6 form-group">
+                                    <h:outputLabel value="Telefone" for="telefone"/>
+                                    <h:inputText styleClass="form-control" id="telefone"
+                                                 value="#{manterContatoControlador.telefone}"/>
+                                    <p:commandLink value="adicionar" type="submit">
+                                        <f:ajax
+                                                listener="#{manterContatoControlador.adicionarTelefone()}"
+                                                execute="form_contato:telefone" render="telefoneTable"/>
+                                    </p:commandLink>
+                                </div>
+                                <div class="col-md-6 form-group">
+                                    <p:dataTable var="_telefone"
+                                                 tableStyleClass="table table-bordered table-striped"
+                                                 value="#{manterContatoControlador.contato.telefones}"
+                                                 id="telefoneTable">
+                                        <p:column headerText="Telefone">
+                                            <h:outputText value="#{_telefone}"/>
+                                        </p:column>
+                                        <p:column headerText="remover" rendered="#{autenticador.podeAdicionarEditar(manterContatoControlador.modulo)}">
+                                            <h:commandLink
+                                                    onclick="if (!confirm('Tem certeza que deseja remover este telefone?')) return false"
+                                                    action="#{manterContatoControlador.removerTelefone(_telefone)}">
+											<span class="btn btn-primary btn-danger"><i
+                                                    class="ion-trash-a"/></span>
+                                            </h:commandLink>
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+
+                            </div>
+                            <!-- /.box-body -->
+
+                            <div class="box-footer">
+                                <h:commandLink action="contato" styleClass="btn btn-default"
+                                               value="Voltar"/>
+                                <h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterContatoControlador.modulo)}"
+                                        action="#{manterContatoControlador.salvar()}"
+                                        styleClass="btn btn-primary" value="Salvar"/>
+                            </div>
+                        </h:form>
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,29 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core">
+
+    <p:dialog header="Workspace - Arquivos" id="dlgArquivosDoWorkspace" widgetVar="dialogArquivosDoWorkspace"
+              width="600px">
+        <h:form id="form_arquivos_do_workspace">
+            <div style="max-height: 500px; overflow-y: auto;">
+                <h:panelGrid columns="2" style="margin-bottom:10px" cellpadding="5">
+                    <div class="col-md-12">
+                        <p:selectManyCheckbox id="lista_de_arquivos_workspace"
+                                              value="#{manterDemandaControlador.arquivosSelecionadosDoWorkspace}"
+                                              requiredMessage="Informe os dias da semana"
+                                              converter="#{arquivoConverter}"
+                                              layout="pageDirection">
+                            <f:selectItems value="#{manterDemandaControlador.arquivosDoWorkspace}" var="_arquivo"
+                                           itemValue="${_arquivo}"
+                                           itemLabel="${_arquivo.label}"/>
+                            <p:ajax listener="#{manterDemandaControlador.adicionarArquivosDoWorkspace()}" event="change"
+                                    update=":form_demanda:tabela_arquivos"/>
+                        </p:selectManyCheckbox><br/>
+                    </div>
+                </h:panelGrid>
+            </div>
+        </h:form>
+    </p:dialog>
+</ui:composition>

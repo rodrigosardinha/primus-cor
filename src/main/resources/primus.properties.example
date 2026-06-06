@@ -1,0 +1,33 @@
+# =============================================================================
+# PRIMUS — configuração de parâmetros sensíveis (EXEMPLO)
+# -----------------------------------------------------------------------------
+# Copie este arquivo para "primus.properties" (no mesmo diretório / no classpath)
+# e preencha com os valores reais. O arquivo "primus.properties" NÃO é versionado.
+#
+# Cada chave também pode ser sobrescrita por variável de ambiente — basta usar
+# o nome em MAIÚSCULAS com pontos virando "_" (ex.: telegram.bot.token ->
+# TELEGRAM_BOT_TOKEN) — ou por propriedade de sistema da JVM (-Dchave=valor).
+# Precedência: variável de ambiente > propriedade de sistema > este arquivo.
+# =============================================================================
+
+# --- Bot do Telegram (notificações) ---
+# Token obtido junto ao @BotFather.
+telegram.bot.token=SEU_TOKEN_DO_BOT_AQUI
+# chat_id do grupo/usuário de destino padrão (inteiro; negativo para grupos).
+telegram.chat.id=0
+# Endpoint do Web Service SOAP legado de Telegram (opcional; via -Dtelegram.ws.endpoint).
+# telegram.ws.endpoint=http://localhost:8080/TelegramWS/Servico
+
+# --- Servidor FTP (publicação de planilhas exportadas) ---
+ftp.host=ftp.example.com
+ftp.usuario=usuario
+ftp.senha=changeme
+
+# --- Integração com a API do "Comando" ---
+comando.url=https://comando.example.gov.br
+comando.usuario=usuario
+comando.senha=changeme
+
+# --- Google Maps ---
+# A chave da API do Maps é lida do web.xml (context-param "primus.googleMapsApiKey").
+# Defina-a lá no ambiente de deploy; não precisa repetir aqui.

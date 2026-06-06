@@ -1,0 +1,160 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+				template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Atividades" />
+	<ui:param name="header2" value="Edição" />
+	<ui:param name="link" value="programacao" />
+	<ui:param name="localizacao" value="Cadastro de Programações" />
+	<ui:define name="content">
+		<!-- Full Width Column -->
+		<!-- Main content -->
+
+		<section class="content">
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<!-- form start -->
+					<h:form role="form" id="form_programacao" prependId="false">
+						<div class="box-body">
+							<div class="form-group col-md-12">
+								<h:outputLabel value="Nome" for="nome" />
+								<h:inputText styleClass="form-control" id="nome" required="true"
+									requiredMessage="O campo Nome é obrigatório"
+									value="#{manterProgramacaoControlador.programacao.nome}" />
+							</div>
+							
+							<div class="form-group col-md-3">
+								<p:outputLabel value="Tipo" for="tipo" />
+								<h:selectOneMenu hideNoSelectionOption="false" id="tipo"
+									value="#{manterProgramacaoControlador.programacao.tipo}"
+									required="true"
+									requiredMessage="Selecione o tipo de programação."
+									styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+									<f:selectItem itemLabel="..." />
+									<f:selectItems noSelectionValue="Selecione..."
+										value="#{factoryEnum.enumTipoProgramacao}"
+										var="_tipo" itemLabel="#{_tipo.label}"
+										itemValue="#{_tipo}" />
+									<p:ajax update="panelDadosRecorrente" process="@this"/>
+								</h:selectOneMenu>
+							</div>
+							
+							<div class="row"/>
+							
+							<h:panelGroup id="panelDadosRecorrente">
+								<h:panelGroup rendered="#{manterProgramacaoControlador.recorrente}">
+
+									<div class="form-group col-md-4">
+										<div>
+											<h:outputLabel for="inicio" value="Início" />
+										</div>
+										<p:calendar id="inicio" required="true"
+											requiredMessage="o Campo Início é obrigatório"
+											styleClass="cor_fonte_padrao" pattern="dd/MM/yyyy HH:mm"
+											value="#{manterProgramacaoControlador.programacao.inicio}">
+										</p:calendar>
+									</div>
+		
+									<div class="form-group col-md-4">
+										<div>
+											<h:outputLabel for="fim" value="Fim" />
+										</div>
+										<p:calendar id="fim" required="true"
+											requiredMessage="o Campo Fim é obrigatório"
+											styleClass="cor_fonte_padrao" pattern="dd/MM/yyyy HH:mm"
+											value="#{manterProgramacaoControlador.programacao.fim}">
+										</p:calendar>
+									</div>
+									<div class="row" />
+		
+									<div class="form-group">
+										<div class="col-md-12">
+											<p:outputLabel value="Dias da semana" for="diasDaSemana" />
+											<h:selectManyCheckbox styleClass="dias_da_semana" 
+												value="#{manterProgramacaoControlador.diasDaSemana}" id="diasDaSemana">
+												<f:selectItems value="#{factoryEnum.enumDiasDaSemana}"
+													var="diaDaSemana" itemLabel="#{diaDaSemana.abreviado}" itemValue="#{diaDaSemana}" />
+												<f:converter converterId="diasDaSemanaConverter"/>
+											</h:selectManyCheckbox>
+										</div>
+									</div>
+									<div class="row" />
+								</h:panelGroup>
+							</h:panelGroup>
+							<h:commandLink
+									rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}"
+									action="#{manterProgramacaoControlador.novaAtividade()}"
+									styleClass="btn btn-xs btn-primary" value="Nova atividade" />
+									
+							<p:dataTable id="atividadesDaProgramacaoList" var="_atividade"
+								value="#{manterProgramacaoControlador.atividadesDaProgramacao}"
+								tableStyleClass="table table-bordered table-striped"
+								paginatorPosition="bottom" paginator="true" rows="15">
+
+								<p:column headerText="Inicio">
+									<h:outputText value="#{_atividade.inicio}">
+										<f:convertDateTime pattern="HH:mm" />
+									</h:outputText>
+								</p:column>
+
+								<p:column headerText="Responsável">
+									<h:outputText value=" #{_atividade.responsavel.sigla}"></h:outputText>
+								</p:column>
+								<p:column headerText="Descricao">
+									<h:outputText value="#{_atividade.descricao}" />
+								</p:column>
+								<p:column headerText="Tipo">
+									<h:outputText value="#{_atividade.tipoAtividade.descricao}" />
+								</p:column>
+								<p:column headerText="Ações" styleClass="column-list-view-acao">
+									<h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}"
+										action="#{manterProgramacaoControlador.editarAtividade(_atividade)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+											class="ion-edit" /></span>
+									</h:commandLink>
+									<p:commandLink
+                                        rendered="#{autenticador.podeExcluir(manterProgramacaoControlador.modulo) or autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}"
+										onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+                                        action="#{manterProgramacaoControlador.removerAtividadeDaProgramacao(_atividade)}"
+										update="atividadesDaProgramacaoList" ajax="false">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+											class="ion-trash-a" /></span>
+									</p:commandLink>
+								</p:column>
+							</p:dataTable>
+							
+							
+							<div class="row" />
+							
+							<!-- /.box-body -->
+
+							<div class="box-footer">
+								<h:link outcome="programacao" styleClass="btn btn-default"
+									value="Voltar" />
+								<h:commandLink
+									rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo)}"
+									action="#{manterProgramacaoControlador.salvar()}"
+									styleClass="btn btn-primary" value="Salvar" />
+							</div>
+							
+						</div>
+					</h:form>
+
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+
+		</section>
+		<!-- /.content -->
+	</ui:define>
+
+</ui:composition>

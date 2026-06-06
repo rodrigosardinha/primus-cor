@@ -1,0 +1,217 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+    <ui:param name="header1" value="Escala"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="localizacao" value="home > Escala > Editar"/>
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:form role="form" id="form_escala">
+                            <div class="box-body">
+                                <!-- Coluna 1 -->
+                                <div class="col-md-3">
+
+                                    <div class="form-group">
+
+                                        <div>
+                                            <h:outputLabel for="padrao" value="Padrão"/>
+                                        </div>
+
+                                        <h:selectBooleanCheckbox id="padrao"
+                                                                 value="#{manterEscalaControlador.padrao}">
+                                            <p:ajax event="change"
+                                                    listener="#{manterEscalaControlador.carregarEscalaPadrao}"
+                                                    update="paneldata form_escala"/>
+                                        </h:selectBooleanCheckbox>
+
+                                        <h:panelGrid columns="1" id="paneldata">
+
+                                            <div>
+                                                <h:outputLabel for="data" value="Data"
+                                                               rendered="#{!manterEscalaControlador.padrao}"/>
+                                            </div>
+                                            <p:calendar id="data" requiredMessage="A data é obrigatória"
+                                                        rendered="#{!manterEscalaControlador.padrao}"
+                                                        style="width: 50px"
+                                                        value="#{manterEscalaControlador.data}" pattern="dd/MM/yyyy">
+                                                <p:ajax event="dateSelect"
+                                                        listener="#{manterEscalaControlador.carregar}"
+                                                        update="form_escala padrao"/>
+                                            </p:calendar>
+                                        </h:panelGrid>
+                                    </div>
+                                    <h:message for="data"/>
+
+                                    <div class="form-group">
+                                        <div>
+                                            <h:outputLabel for="orgao" value="Órgão"/>
+                                        </div>
+                                        <h:selectOneMenu hideNoSelectionOption="false" id="orgao"
+                                                         value="#{manterEscalaControlador.orgao}"
+                                                         converter="#{orgaoConverter}" styleClass="form-control">
+
+                                            <f:selectItems noSelectionValue="Selecione..."
+                                                           value="#{manterEscalaControlador.obterOrgaos()}" var="_orgao"
+                                                           itemLabel="#{_orgao.sigla} - #{_orgao.nome}"
+                                                           itemValue="#{_orgao}"/>
+                                            <p:ajax event="change" listener="#{manterEscalaControlador.atualizarListaContato()}"
+                                                    update="listaContato paneldata form_escala"/>
+                                        </h:selectOneMenu>
+                                    </div>
+                                    <div class="form-group">
+                                        <div>
+                                            <h:outputLabel for="listaContato" value="Contato" id="label"/>
+                                        </div>
+                                        
+                                        <p:outputLabel value="Filtro: " for="acSimple"/>
+                                        <p:inplace id="inplace_nome" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText
+                                                        value="#{manterEscalaControlador.contatoBuscado.nome != null ? manterEscalaControlador.contatoBuscado.nome :'Todos'}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:autoComplete id="acSimple"
+                                                                completeMethod="#{manterEscalaControlador.completeText}"
+                                                                value="#{manterEscalaControlador.contatoBuscado}"
+                                                                converter="#{contatoConverter}"
+                                                                var="_contato" itemLabel="#{_contato.nome}"
+                                                                itemValue="#{_contato}"
+                                                                forceSelection="false"
+                                                                minQueryLength="3"
+                                                                emptyMessage="Nenhum registro encontrado.">
+                                                    <p:column style="width:10%">
+                                                        <h:outputText value="#{_contato.nome}"/>
+                                                    </p:column>
+                                                    <p:column>
+                                                        <h:outputText value="#{_contato.orgao.sigla}"/>
+                                                    </p:column>
+                                                    <p:column>
+                                                        <h:outputText value="#{_contato.telefonesTexto}"/>
+                                                    </p:column>
+                                                    <p:ajax event="itemSelect"
+                                                            listener="#{manterEscalaControlador.listarEncontrados()}"
+                                                            update="listaContato"/>
+                                                </p:autoComplete>
+                                            </f:facet>
+                                        </p:inplace>
+
+                                        <p:commandLink style="padding-left: 10px;"
+                                                       update="listaContato inplace_nome"
+                                                       actionListener="#{manterEscalaControlador.limpar()}"
+                                                       title="Limpar"
+                                                       value="Limpar filtro">
+                                        </p:commandLink>
+
+                                        <p:dataTable value="#{manterEscalaControlador.contatos}" 
+                                                     id="listaContato" var="_contato" paginatorPosition="bottom"
+                                                     paginator="true" rows="15">
+                                            <p:column width="20">
+                                                <h:outputText id="icone" styleClass="fa fa-user"
+                                                              style="cursor:move;"/>
+                                                <p:draggable for="icone" revert="true" helper="clone"
+                                                             cursor="move"/>
+                                            </p:column>
+                                            <p:column headerText="Nome">
+                                                <h:outputText value="#{_contato.nome}" id="nomeContato"/>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+
+                                </div>
+                                <!-- Coluna 2 -->
+                                <div class="col-md-9">
+
+                                    <div class="nav-tabs-custom">
+                                        <ul class="nav nav-tabs">
+                                            <li class="active"><a aria-expanded="true"
+                                                                  href="#cluster" data-toggle="tab">Região</a></li>
+
+                                        </ul>
+                                        <div class="tab-content form-group">
+                                            <!-- Cluster -->
+                                            <div class="tab-pane active" id="cluster">
+                                                <p:remoteCommand id="atualizaCluster" name="atualizaCluster"
+                                                                 actionListener="#{manterEscalaControlador.atualizaCluster}"
+                                                                 update=":form_escala"/>
+                                                
+                                                <h:panelGrid columns="2">
+                                                    <c:forEach var="_cluster"
+                                                               items="#{manterEscalaControlador.obterClusters()}"
+                                                               varStatus="status">
+                                                        <p:fieldset id="fieldsetCluster#{status.count}"
+                                                                    legend="#{_cluster.descricao}"
+                                                                    style="margin-top:5px; margin-right:1em; ">
+                                                            <!-- DataTable -->
+                                                            <p:dataTable
+                                                                    value="#{manterEscalaControlador.obterEscalaCluster(_cluster)}"
+                                                                    id="listaContatosCluster#{status.count}"
+                                                                    var="_escala"
+                                                                    paginatorPosition="bottom" paginator="true"
+                                                                    rows="15">
+                                                                <p:column>
+                                                                    <h:outputText
+                                                                            value="#{_escala.contato.nome} (#{_escala.contato.orgao.sigla})"
+                                                                            id="nomeContato"/>
+                                                                </p:column>
+                                                                <p:column width="20">
+                                                                    <p:commandLink id="icone" styleClass="fa fa-trash"
+                                                                                   actionListener="#{manterEscalaControlador.remover(_escala, _cluster)}"
+                                                                                   update="listaContatosCluster#{status.count}"/>
+                                                                </p:column>
+                                                            </p:dataTable>
+                                                            <p:droppable tolerance="touch"
+                                                                         datasource=":form_escala:listaContato"
+                                                                         activeStyleClass="ui-state-highlight">
+                                                                <p:ajax
+                                                                        listener="#{manterEscalaControlador.onDropContato}"
+                                                                        oncomplete="atualizaCluster([{name:'clusterId',value:#{_cluster.id}}]);">
+                                                                </p:ajax>
+                                                            </p:droppable>
+                                                        </p:fieldset>
+                                                    </c:forEach>
+                                                </h:panelGrid>
+                                                <div class="row"></div>
+                                            </div>
+                                            <!-- /.tab-pane -->
+
+                                        </div>
+                                        <!-- /.tab-content -->
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- /.box-body -->
+
+                            <div class="box-footer">
+                                <h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterEscalaControlador.modulo)}"
+                                        action="#{manterEscalaControlador.salvar()}"
+                                        styleClass="btn btn-primary" value="Salvar"/>
+                            </div>
+                        </h:form>
+
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

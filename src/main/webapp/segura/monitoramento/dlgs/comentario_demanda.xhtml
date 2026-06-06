@@ -1,0 +1,102 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<p:dialog header="Comentários" widgetVar="dialogComentariosDemanda"
+		id="dialogComentariosDemanda" width="600px">
+		<h:form id="form_comentarios_demanda">
+			<div class="form-group col-md-12">
+				<!-- Comentários -->
+				<div class="box-body">
+					<!-- Conversations are loaded here -->
+					<div class="direct-chat-messages" style="height: 350px;">
+						<ui:repeat
+							value="#{manterDemandaControlador.demanda.comentariosOrdenados}"
+							var="comentario" varStatus="status">
+							<div
+								class="direct-chat-msg #{comentario.usuario.id == autenticador.usuario.id?'right':''}">
+								<div class="direct-chat-info clearfix">
+									<span class="direct-chat-name pull-left"> <h:outputText
+											value="#{comentario.usuario.nome}" /> <h:outputText
+											rendered="#{comentario.usuario.orgao != null}"
+											value=" (#{comentario.usuario.orgao.sigla})" />
+									</span> <span class="direct-chat-timestamp pull-right"> <h:outputText
+											value="#{comentario.data}">
+											<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+										</h:outputText>
+									</span> 
+									<span class="direct-chat-timestamp pull-right"> 
+										<p:commandLink
+											rendered="#{comentario.usuario.id == autenticador.usuario.id}"
+											action="#{manterDemandaControlador.editarComentario(comentario)}"
+											update=":form_comentarios_demanda" process="@this"
+											style="padding: 0 0 0 4px;">
+											<i class="fa fa-pencil"></i>
+										</p:commandLink> <p:commandLink
+											action="#{manterDemandaControlador.removerComentario(comentario)}"
+											update=":form_comentarios_demanda" process="@this"
+											rendered="#{comentario.usuario.id == autenticador.usuario.id}"
+											onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+											style="padding: 0 4px 0 2px;">
+											<i class="fa fa-trash"></i>
+										</p:commandLink>
+									</span>
+
+								</div>
+								<!-- /.direct-chat-info -->
+
+								<div class="direct-chat-text"
+									style="margin-left: 10px; margin-right: 10px; white-space: pre-line;">
+									<h:outputText id="comentario_texto" value="#{comentario.texto}" />
+								</div>
+								<div
+									style="position: relative; width: 10px; right: 5px; float: left;">
+
+								</div>
+								<!-- /.direct-chat-text -->
+							</div>
+
+						</ui:repeat>
+
+					</div>
+					<!-- /.direct-chat-pane -->
+					<!-- /.box-body -->
+					<div class="input-group">
+						<h:inputTextarea id="texto" rows="2" required="true"
+							requiredMessage="Preencher o campo"
+							value="#{manterDemandaControlador.comentario.texto}"
+							placeholder="Type Message ..." styleClass="form-control" />
+						<h:message for="texto" style="color:red" />
+						<span class="input-group-btn"
+							style="vertical-align: top; font-size: 10px;">
+							<button class="btn btn-primary btn-flat btn-xs" title="Salvar"
+								type="button" onclick="enviarComentarioDemanda()">
+								<i class="fa fa-save"></i>
+							</button>
+							<br />
+							<button class="btn btn-danger btn-flat btn-xs" title="Limpar"
+								type="button" onclick="limparComentarioDemanda()">
+								<i class="fa fa-undo"></i>
+							</button> 
+							<p:remoteCommand
+								action="#{manterDemandaControlador.salvarComentario}"
+								name="enviarComentarioDemanda" update="form_comentarios_demanda"
+								oncomplete="filtrar();PF('dialogComentariosDemanda').hide();" /> 
+							<p:remoteCommand
+								action="#{manterDemandaControlador.novoComentario}"
+								name="limparComentarioDemanda" update="form_comentarios_demanda" />
+						</span>
+					</div>
+					
+					
+				</div>
+				<!-- /.box-footer-->
+				<!-- fim de comentários -->
+			</div>
+		</h:form>
+	</p:dialog>
+
+
+</ui:composition>

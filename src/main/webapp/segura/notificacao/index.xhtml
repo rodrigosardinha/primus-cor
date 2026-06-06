@@ -1,0 +1,109 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+    <ui:param name="header1" value="Cadastro de Notificações"/>
+    <ui:param name="header2" value="Lista"/>
+    <ui:param name="link" value="atividade"/>
+    <ui:param name="localizacao" value="Cadastro de Notificações"/>
+
+    <ui:define name="content">
+
+        <!-- Full Width Column -->
+
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row botao_suspenso">
+                <h:form>
+                    <div class="col-md-12">
+
+                        <h:commandLink
+                                rendered="#{autenticador.podeAdicionarEditar(notificacaoControlador.modulo)}"
+                                action="#{notificacaoControlador.nova()}">
+						<span class="btn btn-primary btn-xs"><i
+                                class="fa fa-plus-circle"/> <b>Nova notificacao</b> </span>
+                        </h:commandLink>
+
+                    </div>
+                </h:form>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <div class="box-body table-responsive no-padding">
+                            <h:form id="notificacao_lista">
+
+                                <p:dataTable var="_notificacao"
+                                             value="#{notificacaoControlador.notificacoes}"
+                                             tableStyleClass="table table-bordered table-striped"
+                                             paginatorPosition="bottom" paginator="true" rows="15">
+                                    <p:column headerText="Descrição">
+                                        <h:outputText value="#{_notificacao.descricao}"/>
+                                    </p:column>
+                                    <p:column headerText="Tipo" style="width: 200px; text-align: center">
+                                        <h:outputText value="#{_notificacao.tipo.label}"/>
+                                    </p:column>
+                                    <p:column headerText="Tipo de Atividade / Demanda" resizable="true"
+                                              style="width: 230px" styleClass="hidden-xs">
+                                        <h:outputText rendered="#{_notificacao.tipo.label == 'Atividade'}"
+                                                      value="#{_notificacao.tipoAtividade.descricao}"/>
+                                        <h:outputText rendered="#{_notificacao.tipo.label == 'Demanda'}"
+                                                      value="#{_notificacao.tipoDemanda.label}"/>
+                                    </p:column>
+                                    <p:column headerText="Criticidade" style="width: 150px; text-align: center">
+                                        <h:outputText value="#{_notificacao.criticidade.label}"/>
+                                    </p:column>
+                                    <p:column headerText="Aviso" style="width: 150px; text-align: center">
+                                        <h:outputText value="#{_notificacao.tempoNotificacao.descricao}"/>
+                                    </p:column>
+                                    <p:column headerText="Labels">
+                                        <ui:repeat value="#{_notificacao.labelsList}" var="_label"
+                                                   varStatus="status">
+                                            <h:outputText value="#{_label.descricao}#{status.last ? '' : ' | '}"/>
+                                        </ui:repeat>
+                                    </p:column>
+                                    <p:column headerText="Grupos">
+                                        <ui:repeat value="#{_notificacao.grupoTelegramList}" var="_grupo"
+                                                   varStatus="status">
+                                            <h:outputText value="#{_grupo.nome}#{status.last ? '' : ' | '}"/>
+                                        </ui:repeat>
+                                    </p:column>
+                                    <p:column headerText="Status " style="width: 115px; text-align: center" rendered="#{autenticador.podeAlterarstatus(notificacaoControlador.modulo)}">
+                                        <p:commandLink id="ativa"
+                                                       action="#{notificacaoControlador.mudaStatus(_notificacao)}"
+                                                       ajax="change" style="width: 110px">
+                                        <span class="btn #{_notificacao.ativa ? 'btn-danger' : 'btn-success'} btn-list-view">#{_notificacao.ativa ? 'DESATIVAR' : 'ATIVAR' }</span>
+                                        </p:commandLink>
+                                    </p:column>
+                                    <p:column headerText="Ações" styleClass="column-list-view-acao"
+                                              style="width:180px;">
+                                        <h:commandLink
+                                                action="#{notificacaoControlador.editar(_notificacao)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+                                                class="ion-edit"/></span>
+                                        </h:commandLink>
+                                        <p:commandLink
+                                                rendered="#{autenticador.podeExcluir(notificacaoControlador.modulo)}"
+                                                onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+                                                action="#{notificacaoControlador.remover(_notificacao)}" ajax="false">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+                                                class="ion-trash-a"/></span>
+                                        </p:commandLink>
+                                    </p:column>
+
+                                </p:dataTable>
+
+                            </h:form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

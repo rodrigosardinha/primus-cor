@@ -1,0 +1,188 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+    <ui:param name="header1" value="Histórico"/>
+    <ui:param name="header2" value="Lista"/>
+    <ui:param name="link" value="historico"/>
+    <ui:param name="localizacao" value="Histórico"/>
+
+    <ui:define name="content">
+
+        <!-- Full Width Column -->
+
+        <!-- Main content -->
+        <section class="content">
+            <h:form id="form_historico">
+                <div class="row botao_suspenso" style="text-align: right">
+                    <div class="col-md-12">
+
+                        <h:commandLink
+                                rendered="#{autenticador.podeAdicionarEditar(consultaLogControlador.modulo)}"
+                                action="#{consultaLogControlador.exportar()}">
+						<span class="btn btn-primary btn-xs"><i
+                                class="fa fa-file-excel-o"/> <b>Exportar</b> </span>
+                        </h:commandLink>
+
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xs-12">
+                        <div class="box">
+                            <div class="box-body">
+                                <div class="row">
+
+                                    <!-- Data de Início/Fim -->
+                                    <div class="col-md-1" style="font-size: 0.9em">
+                                        <b>Filtros: </b>
+                                    </div>
+                                    <div class="col-md-11" style="font-size: 0.9em">
+                                        <p:remoteCommand name="filtrar" action="#{consultaLogControlador.buscar}"
+                                                         update="tabela_historico"/>
+
+                                        <h:outputLabel value="Início" for="inicio"/>
+                                        <p:inplace widgetVar="inplace_inicio" editor="true"
+                                                   styleClass="inplace_filtro" id="inplace_inicio">
+                                            <p:ajax event="save" oncomplete="filtrar();"
+                                                    update="inplace_inicio"/>
+                                            <f:facet name="output">
+                                                <h:outputText value="#{consultaLogControlador.dataInicio}"
+                                                              rendered="#{consultaLogControlador.dataInicio != null}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time"/>
+                                                </h:outputText>
+                                                <h:outputText value="Vazio"
+                                                              rendered="#{consultaLogControlador.dataInicio == null}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:calendar id="inicio"
+                                                            value="#{consultaLogControlador.dataInicio}"
+                                                            pattern="dd/MM/yyyy HH:mm">
+                                                </p:calendar>
+                                            </f:facet>
+                                        </p:inplace>
+
+                                        <h:outputLabel value="Fim" for="fim"/>
+                                        <p:inplace widgetVar="inplace_fim" editor="true"
+                                                   styleClass="inplace_filtro" id="inplace_fim">
+                                            <p:ajax event="save" oncomplete="filtrar();"
+                                                    update="inplace_fim"/>
+                                            <f:facet name="output">
+                                                <h:outputText value="#{consultaLogControlador.dataFim}"
+                                                              rendered="#{consultaLogControlador.dataFim != null}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time"/>
+                                                </h:outputText>
+                                                <h:outputText value="Vazio"
+                                                              rendered="#{consultaLogControlador.dataFim == null}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:calendar id="fim" value="#{consultaLogControlador.dataFim}"
+                                                            pattern="dd/MM/yyyy HH:mm">
+                                                </p:calendar>
+                                            </f:facet>
+                                        </p:inplace>
+
+                                        <h:outputLabel value="Contendo" for="palavras"/>
+                                        <p:inplace widgetVar="inplace_palavras" editor="true"
+                                                   styleClass="inplace_filtro" id="inplace_palavras">
+                                            <p:ajax event="save" oncomplete="filtrar();"
+                                                    update="inplace_palavras"/>
+                                            <f:facet name="output">
+                                                <h:outputText value="#{consultaLogControlador.palavras}"
+                                                              rendered="#{consultaLogControlador.palavras != null}">
+                                                </h:outputText>
+                                                <h:outputText value="Vazio"
+                                                              rendered="#{consultaLogControlador.palavras == null}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:inputText
+                                                        id="palavras"
+                                                        onblur="this.value = this.value.toLowerCase();"
+                                                        value="#{consultaLogControlador.palavras}">
+                                                </h:inputText>
+                                            </f:facet>
+                                        </p:inplace>
+
+                                        <h:outputLabel value="Operação" for="operacao"/>
+                                        <p:inplace id="inplace_operacao" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText
+                                                        value="#{consultaLogControlador.operacao != null ? consultaLogControlador.operacao.label:'Todas'}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:selectOneMenu hideNoSelectionOption="false"
+                                                                 id="operacao"
+                                                                 value="#{consultaLogControlador.operacao}"
+                                                                 style="width:10em; display:inline;"
+                                                                 styleClass="form-control">
+                                                    <f:selectItem itemLabel="Nenhum" noSelectionOption="true"
+                                                                  value="#{null}"/>
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{factoryEnum.enumLogOperacoes}"
+                                                                   var="_operacao" itemLabel="#{_operacao.label}"
+                                                                   itemValue="#{_operacao}"/>
+                                                    <p:ajax process="@this" oncomplete="filtrar();"
+                                                            update="inplace_operacao"/>
+                                                </h:selectOneMenu>
+                                            </f:facet>
+                                        </p:inplace>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xs-12">
+                        <div class="box">
+
+                            <div class="box-body table-responsive no-padding">
+
+                                <p:dataTable
+                                        id="tabela_historico"
+                                        var="_log"
+                                        value="#{consultaLogControlador.logs}" 
+                                        tableStyleClass="table table-bordered table-striped" lazy="false"
+                                        paginatorPosition="bottom" paginator="true" rows="15">
+
+                                    <p:column headerText="Data" style="width:130px;">
+                                        <h:outputText value="#{_log.dataHora}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column headerText="Usuário" style="width:90px;">
+                                        <h:outputText value=" #{_log.nomeDoUsuario}"/>
+                                    </p:column>
+                                    <p:column headerText="Módulo" style="width:150px;">
+                                        <h:outputText value="#{_log.modulo}"/>
+                                    </p:column>
+                                    <p:column headerText="Dados">
+                                        <ui:repeat var="item" value="#{_log.dadosEmLista()}">
+                                            <div class="col-md-3"><h:outputText value="#{item[0]}"/></div>
+                                            <div class="col-md-9"><h:outputText
+                                                    value="#{item[1] != ''?item[1]:'-'}"/></div>
+                                        </ui:repeat>
+                                    </p:column>
+                                    <p:column headerText="Operação" style="width:200px;">
+                                        <h:outputText value="#{_log.operacao.label}"/>
+                                    </p:column>
+                                </p:dataTable>
+
+                            </div>
+                            <!-- /.box-body -->
+                        </div>
+                        <!-- /.box -->
+                    </div>
+                </div>
+            </h:form>
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

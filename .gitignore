@@ -1,0 +1,17 @@
+/target/
+/home/
+/.settings/
+/.idea/
+
+# Configuração local com segredos — nunca versionar (use primus.properties.example como base)
+primus.properties
+src/main/resources/primus.properties
+.env
+
+# Arquivos de IDE / editor (não pertencem ao repositório)
+/.classpath
+/.project
+/.tern-project
+/nb-configuration.xml
+/faces-config.NavData
+*.jsfdia

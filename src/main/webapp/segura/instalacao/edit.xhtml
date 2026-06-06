@@ -1,0 +1,111 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao_edit_gmaps.xhtml">
+
+	<ui:param name="header1" value="Cadastro de instalação" />
+	<ui:param name="header2" value="Edição" />
+	<ui:param name="link" value="instalacao" />
+	<ui:param name="localizacao"
+		value="Cadastro de Instalação" />
+
+	<ui:define name="content">
+		<!-- Full Width Column -->
+		<!-- Main content -->
+		<section class="content">
+
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<!-- form start -->
+					<h:form role="form" id="form_instalacao" prependId="false">
+						<h:inputHidden id="latitude" value="#{manterInstalacaoControlador.instalacao.latitude}"/>
+						<h:inputHidden id="longitude" value="#{manterInstalacaoControlador.instalacao.longitude}"/>
+						<h:messages />
+
+						<div class="box-body">
+
+							<div class="row" />
+
+							<div class="form-group col-md-12">
+								<h:outputLabel value="Descrição" for="descricao" />
+								<h:inputText required="true"
+									requiredMessage="Descrição é obrigatória"
+									styleClass="form-control" id="descricao"
+									value="#{manterInstalacaoControlador.instalacao.descricao}" />
+							</div>
+							
+							<div class="form-group col-md-12">
+								<p:outputLabel value="Workspace" for="workspace" />
+								<h:selectOneMenu hideNoSelectionOption="false" id="workspace" 
+									value="#{manterInstalacaoControlador.instalacao.workspace}"
+									converter="#{entityConverter}"
+									styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+                                                                    <f:ajax event="change" listener="#{manterInstalacaoControlador.montarListaRegioes()}" render="regiao"/>
+									<f:selectItem itemLabel="..." />
+									<f:selectItems noSelectionValue="Selecione..."
+										value="#{manterInstalacaoControlador.workspaces}"
+										var="_workspace" itemLabel="#{_workspace.titulo}"
+										itemValue="#{_workspace}" />
+								</h:selectOneMenu>
+							</div>
+
+                                                        <div class="col-md-12 form-group">
+								<p:outputLabel value="Regiao" for="regiao" />
+								<h:selectOneMenu hideNoSelectionOption="false" id="regiao"
+									value="#{manterInstalacaoControlador.regiaoSelecionada}"
+									styleClass="form-control" converter="#{entityConverter}">
+									<f:selectItem itemLabel="..." />
+									<f:selectItems noSelectionValue="Selecione..."
+                                                                                       value="#{manterInstalacaoControlador.listaRegioes}" var="_regiao"
+                                                                                       itemLabel="#{_regiao.descricao}"
+										itemValue="#{_regiao}" />
+								</h:selectOneMenu>
+							</div>                                                        
+                                                        
+                                                        
+							<div class="form-group col-md-12">
+								<h:outputLabel for="endereco" value="Endereço" />
+
+								<h:inputText styleClass="form-control" id="endereco" onchange="limparMapa()"
+									value="#{manterInstalacaoControlador.instalacao.endereco}" />
+							</div>
+
+							<div class="form-group col-xd-6 col-md-12" >
+								<div id="mapa" class="form-control" style="width:100%;height:350px"/>
+							</div>
+
+						</div>
+						<!-- /.box-body -->
+
+						<div class="box-footer">
+							<h:commandLink action="instalacao" styleClass="btn btn-default"
+								value="Voltar" />
+
+							<h:commandLink 
+                                rendered="#{autenticador.podeAdicionarEditar(manterInstalacaoControlador.modulo)}"
+                                action="#{manterInstalacaoControlador.salvar()}"
+								styleClass="btn btn-primary" value="Salvar" />
+						</div>
+					</h:form>
+
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+
+		</section>
+		<!-- /.content -->
+		<script type="text/javascript" defer="defer">
+			initialize('mapa');
+			marcar(document.getElementById('latitude').value,document.getElementById('longitude').value);
+			initAutocomplete();
+	 	</script>
+		
+	</ui:define>
+</ui:composition>

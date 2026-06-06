@@ -1,0 +1,192 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Notificações"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="aviso"/>
+    <ui:param name="localizacao"
+              value="Notificações"/>
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:messages styleClass="mensagem_erro"/>
+                        <h:form role="form" id="form_notificacao">
+                            <div class="box-body">
+                                <div class="col-md-8 form-group">
+                                    <h:outputLabel value="Descrição" for="descricao"/>
+                                    <h:inputText styleClass="form-control"
+                                                 id="descricao"
+                                                 required="true"
+                                                 requiredMessage="O campo descrição é necessário!"
+                                                 value="#{notificacaoControlador.notificacao.descricao}"/>
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <p:outputLabel value="Tipo" for="tipo"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false"
+                                                     id="tipo"
+                                                     value="#{notificacaoControlador.notificacao.tipo}"
+                                                     requiredMessage="Selecione o tipo."
+                                                     styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{factoryEnum.enumTipo}"
+                                                       var="_tipo"
+                                                       itemLabel="#{_tipo.label}"
+                                                       itemValue="#{_tipo}"/>
+                                        <p:ajax event="change" update="tipo_atividade tipo_demanda"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <h:outputLabel value="Tipo de atividade" for="tipo_atividade"/>
+                                    <h:selectOneMenu id="tipo_atividade"
+                                                     value="#{notificacaoControlador.notificacao.tipoAtividade}"
+                                                     disabled="#{!notificacaoControlador.notificacao.tipo.label.contains('Atividade')}"
+                                                     converter="#{entityConverter}"
+                                                     styleClass="form-control">
+                                        <f:selectItem itemLabel="..." itemDisabled="true"/>
+                                        <f:selectItems value="#{notificacaoControlador.tiposDeAtividade}"
+                                                       var="_tipoAtividade"
+                                                       itemValue="#{_tipoAtividade}"
+                                                       itemLabel="#{_tipoAtividade.descricao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <h:outputLabel value="Tipo de demanda" for="tipo_demanda"/>
+                                    <h:selectOneMenu id="tipo_demanda"
+                                                     value="#{notificacaoControlador.notificacao.tipoDemanda}"
+                                                     disabled="#{!notificacaoControlador.notificacao.tipo.label.contains('Demanda')}"
+                                                     styleClass="form-control">
+                                        <f:selectItem itemLabel="..." itemDisabled="true"/>
+                                        <f:selectItems value="#{factoryEnum.enumTipoDemanda}"
+                                                       var="_tipoDemanda"
+                                                       itemValue="#{_tipoDemanda}"
+                                                       itemLabel="#{_tipoDemanda.label}"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <p:outputLabel value="Criticidade" for="criticidade"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false"
+                                                     id="criticidade"
+                                                     value="#{notificacaoControlador.notificacao.criticidade}"
+                                                     requiredMessage="Selecione a criticidade."
+                                                     styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{factoryEnum.enumCriticidade}"
+                                                       var="_criticidade"
+                                                       itemLabel="#{_criticidade.label}"
+                                                       itemValue="#{_criticidade}"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-3 form-group">
+                                    <h:outputLabel value="Aviso" for="aviso"/>
+                                    <h:selectOneMenu id="aviso"
+                                                     value="#{notificacaoControlador.notificacao.tempoNotificacao}"
+                                                     required="true"
+                                                     requiredMessage="É necessário definir um aviso"
+                                                     converter="#{entityConverter}"
+                                                     styleClass="form-control">
+                                        <f:selectItem itemLabel="..." itemDisabled="true"/>
+                                        <f:selectItems value="#{factoryEnum.enumTempoNotificacao}"
+                                                       var="_tempo"
+                                                       itemValue="#{_tempo}"
+                                                       itemLabel="#{_tempo.descricao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+                                <div class="col-md-12 form-group">
+                                    <p:outputLabel value="Labels" for="labels"/>
+                                    <p:autoComplete id="labels" multiple="true"
+                                                    style="width:100%"
+                                                    value="#{notificacaoControlador.labelsSelecionados}"
+                                                    completeMethod="#{notificacaoControlador.completeLabels}"
+                                                    var="_label"
+                                                    itemLabel="#{_label.descricao}"
+                                                    itemValue="#{_label}"
+                                                    maxResults="10"
+                                                    forceSelection="true"
+                                                    emptyMessage="Nenhum registro encontrado."
+                                                    converter="#{labelConverter}">
+                                    </p:autoComplete>
+
+                                    <p:commandLink
+                                            action="#{notificacaoControlador.limparNovosLabels()}"
+                                            styleClass="fa fa-tags"
+                                            title="Labels"
+                                            style="float:right; margin-top:-28px; margin-right:8px;"
+                                            oncomplete="PF('dialogLabels').show();"
+                                            update=":form_labels:dlgLabels"/>
+
+                                </div>
+                                <div class="col-md-12 notificacoes">
+                                    <p:outputLabel for="grupos" value="Grupos"/>
+                                    <h:selectManyCheckbox id="grupos"
+                                                          value="#{notificacaoControlador.gruposTelegramSelecionados}"
+                                                          required="true"
+                                                          requiredMessage="É necessário selecionar ao menos um grupo!"
+                                                          layout="pageDirection"
+                                                          converter="#{entityConverter}">
+                                        <f:selectItems value="#{notificacaoControlador.gruposTelegram}"
+                                                       var="_grupo"
+                                                       itemLabel="#{_grupo.nome}"
+                                                       itemValue="#{_grupo}"/>
+                                    </h:selectManyCheckbox>
+                                </div>
+                            </div>
+                            <!-- /.box-body -->
+
+                            <div class="box-footer">
+                                <h:commandLink action="notificacao"
+                                               immediate="true"
+                                               styleClass="btn btn-default"
+                                               value="Voltar"/>
+                                <h:commandLink rendered="#{autenticador.podeAdicionarEditar(notificacaoControlador.modulo)}"
+                                               action="#{notificacaoControlador.salvar()}"
+                                               styleClass="btn btn-primary" value="Salvar"/>
+                            </div>
+                        </h:form>
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+        </section>
+
+        <h:form id="form_labels">
+            <div style="height: 400px; overflow-y: auto;">
+                <p:dialog header="Labels"
+                          id="dlgLabels"
+                          widgetVar="dialogLabels"
+                          width="600px"
+                          modal="true">
+                    <p:selectManyCheckbox id="grid"
+                                          value="#{notificacaoControlador.labelsSelecionados}"
+                                          layout="pageDirection" converter="#{labelConverter}">
+                        <f:selectItems
+                                value="#{notificacaoControlador.listaLabelsNovos()}"
+                                var="label"
+                                itemLabel="#{label.descricao}"
+                                itemValue="#{label}"/>
+                    </p:selectManyCheckbox>
+                    <div class="box-footer">
+                        <h:commandLink
+                                rendered="#{autenticador.podeAdicionarEditar(notificacaoControlador.modulo)}"
+                                action="#{notificacaoControlador.salvarLabels()}"
+                                styleClass="btn btn-primary" value="Salvar"/>
+                    </div>
+                </p:dialog>
+            </div>
+        </h:form>
+
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

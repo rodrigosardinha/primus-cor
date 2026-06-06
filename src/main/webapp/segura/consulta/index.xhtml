@@ -1,0 +1,392 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_sem_temporizador_sessao.xhtml">
+
+    <ui:param name="header1" value="Consulta"/>
+    <ui:param name="header2" value=""/>
+    <ui:param name="link" value="consulta"/>
+    <ui:param name="localizacao" value="Consulta"/>
+
+    <ui:define name="content">
+
+        <p:ajaxStatus onstart="document.getElementById('loading').style.display='';" onsuccess="document.getElementById('loading').style.display='none';"/>
+
+        <div id="loading" style="border: 1px black; display:none; background-color:rgba(57,219,247,0.5); position:fixed; z-index:10; right:5px; bottom:35px"><h:graphicImage height="32px" name="img/preloading3.gif"/></div>
+
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content"> <!-- title row -->
+            <div>
+                <div class="row botao_suspenso">
+                    <h:form>
+                        <div class="col-md-12">
+
+                            <h:commandLink
+                                    rendered="#{autenticador.podeAdicionarEditar(consultaControlador.modulo)}"
+                                    action="#{consultaControlador.exportar()}">
+						<span class="btn btn-primary btn-xs"><i
+                                class="fa fa-file-excel-o"/> <b>Exportar</b> </span>
+                            </h:commandLink>
+
+                        </div>
+                    </h:form>
+                </div>
+                <div class="row">
+                    <div class="col-xs-12">
+                        <div class="box box-danger">
+                            <div class="box-body">
+                                <div class="row">
+                                    <h:form id="formFiltro">
+
+                                        <div class="col-md-12" style="font-size: 0.9em">
+
+                                            <!--INICIO FILTRO DE DATA-->
+                                            <!--INICIO-->
+                                            <h:outputLabel value="Início" for="consultaInicio"/>
+                                            <p:inplace widgetVar="inplace_inicio"
+                                                       editor="true"
+                                                       styleClass="inplace_filtro"
+                                                       id="inplace_inicio">
+                                                <p:ajax event="save" oncomplete="filtrar();" update="inplace_inicio"/>
+                                                <f:facet name="output">
+                                                    <h:outputText value="#{consultaControlador.inicio}"
+                                                                  rendered="#{consultaControlador.inicio != null}">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time"/>
+                                                    </h:outputText>
+                                                    <h:outputText value="Vazio"
+                                                                  rendered="#{consultaControlador.inicio == null}"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <p:calendar id="consultaInicio"
+                                                                value="#{consultaControlador.inicio}"
+                                                                pattern="dd/MM/yyyy HH:mm"
+                                                                binding="#{consultaInicioComponent}"
+                                                                required="true"
+                                                                requiredMessage="Filtro Início é necessário.">
+                                                    </p:calendar>
+                                                </f:facet>
+                                            </p:inplace>
+
+                                            <!--FIM-->
+                                            <h:outputLabel value="Fim" for="fim"/>
+                                            <p:inplace widgetVar="inplace_fim"
+                                                       editor="true"
+                                                       styleClass="inplace_filtro" id="inplace_fim">
+                                                <p:ajax event="save" oncomplete="filtrar();" update="inplace_fim"/>
+                                                <f:facet name="output">
+                                                    <h:outputText value="#{consultaControlador.fim}"
+                                                                  rendered="#{consultaControlador.fim != null}">
+                                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time"/>
+                                                    </h:outputText>
+                                                    <h:outputText value="Vazio"
+                                                                  rendered="#{consultaControlador.fim == null}"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <p:calendar id="fim"
+                                                                value="#{consultaControlador.fim}"
+                                                                pattern="dd/MM/yyyy HH:mm"
+                                                                required="false"
+                                                                requiredMessage="Filtro Fim é necessário.">
+                                                    </p:calendar>
+                                                </f:facet>
+                                            </p:inplace>
+                                            <!--FIM FILTRO DE DATA-->
+
+                                            <!--REGIÕES-->
+                                            <h:outputLabel value="Região" for="regiao"/>
+                                            <p:commandLink id="commandLink_regiao"
+                                                           value="#{consultaControlador.regioes.size()==0 ?'Todas':consultaControlador.regioes}"
+                                                           onclick="PF('dialogRegioes').show();"
+                                                           styleClass="inplace_filtro" update=":form_regioes"/>
+                                            <!--FIM REGIOES-->
+
+                                            <!--LABELS-->
+                                            <h:outputLabel value="Labels"/>
+                                            <p:commandLink
+                                                    id="commandLink_labels"
+                                                    value="#{consultaControlador.labelVazio ?'Todos':consultaControlador.labels}"
+                                                    onclick="PF('dialogLabels').show();" styleClass="inplace_filtro"
+                                                    update=":form_labels"/>
+                                            <!--FIM LABELS-->
+
+                                            <!--RESPONSÁVEL-->
+                                            <h:outputLabel value="Responsável" for="responsavel"/>
+                                            <p:inplace id="inplace_responsavel" styleClass="inplace_filtro">
+                                                <f:facet name="output">
+                                                    <h:outputText
+                                                            value="#{consultaControlador.responsavel != null ? consultaControlador.responsavel.sigla:'Todos'}"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <h:selectOneMenu hideNoSelectionOption="false"
+                                                                     id="responsavel"
+                                                                     value="#{consultaControlador.responsavel}"
+                                                                     style="width:10em; display:inline;"
+                                                                     styleClass="form-control"
+                                                                     converter="#{orgaoConverter}">
+                                                        <f:selectItem itemLabel="Todos"
+                                                                      noSelectionOption="true"
+                                                                      value="#{null}"/>
+                                                        <f:selectItems noSelectionValue="Selecione..."
+                                                                       value="#{consultaControlador.obterOrgaos()}"
+                                                                       var="_orgao"
+                                                                       itemLabel="#{_orgao.sigla}"
+                                                                       itemValue="#{_orgao}"/>
+                                                        <p:ajax process="@this" oncomplete="filtrar();"
+                                                                update="inplace_responsavel"/>
+                                                    </h:selectOneMenu>
+                                                </f:facet>
+                                            </p:inplace>
+                                            <!--FIM RESPONSÁVEL-->
+
+                                            <!--STATUS ATIVIDADE-->
+                                            <h:outputLabel for="statusAtividade" value="Status(Atividade)"/>
+                                            <p:inplace id="inplace_status_atividade" styleClass="inplace_filtro">
+                                                <f:facet name="output">
+                                                    <h:outputText
+                                                            value="#{consultaControlador.statusAtividade != null ? consultaControlador.statusAtividade.label:'Todos'}"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <h:selectOneMenu hideNoSelectionOption="false" id="statusAtividade"
+                                                                     value="#{consultaControlador.statusAtividade}"
+                                                                     style="width:10em; display:inline;"
+                                                                     styleClass="form-control">
+                                                        <f:selectItem itemLabel="Todos" noSelectionOption="true"
+                                                                      value="#{null}"/>
+                                                        <f:selectItems noSelectionValue="Selecione..."
+                                                                       value="#{factoryEnum.enumStatusAtividade}"
+                                                                       var="_enumStatusAtividade"
+                                                                       itemLabel="#{_enumStatusAtividade.label}"
+                                                                       itemValue="#{_enumStatusAtividade}"/>
+                                                        <p:ajax process="@this" oncomplete="filtrar();"
+                                                                update="inplace_status_atividade"/>
+                                                    </h:selectOneMenu>
+                                                </f:facet>
+                                            </p:inplace>
+                                            <!--FIM STATUS ATIVIDADE-->
+
+                                            <!--STATUS DEMANDA-->
+                                            <h:outputLabel for="statusDemanda" value="Status(Demanda)"/>
+                                            <p:inplace id="inplace_status_demanda" styleClass="inplace_filtro">
+                                                <f:facet name="output">
+                                                    <h:outputText
+                                                            value="#{consultaControlador.statusDemanda != null ? consultaControlador.statusDemanda.label:'Todos'}"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <h:selectOneMenu hideNoSelectionOption="false" id="statusDemanda"
+                                                                     value="#{consultaControlador.statusDemanda}"
+                                                                     style="width:10em; display:inline;"
+                                                                     styleClass="form-control">
+                                                        <f:selectItem itemLabel="Todos" noSelectionOption="true"
+                                                                      value="#{null}"/>
+                                                        <f:selectItems noSelectionValue="Selecione..."
+                                                                       value="#{factoryEnum.enumStatusDemanda}"
+                                                                       var="_enumStatusDemanda"
+                                                                       itemLabel="#{_enumStatusDemanda.label}"
+                                                                       itemValue="#{_enumStatusDemanda}"/>
+                                                        <p:ajax process="@this" oncomplete="filtrar();"
+                                                                update="inplace_status_demanda"/>
+                                                    </h:selectOneMenu>
+                                                </f:facet>
+                                            </p:inplace>
+                                            <!--FIM STATUS DEMANDA-->
+
+                                            <!--EXIBIR ATIVIDADE/DEMANDA-->
+                                            <h:outputLabel value="Exibir"/>
+                                            <p:inplace id="inplace_exibir" styleClass="inplace_filtro">
+                                                <f:facet name="output">
+                                                    <h:outputText
+                                                            rendered="#{consultaControlador.exibirAtividades}"
+                                                            value="Atividades"/>
+                                                    <h:outputText
+                                                            rendered="#{consultaControlador.exibirAtividades and consultaControlador.exibirDemandas}"
+                                                            value="/"/>
+                                                    <h:outputText rendered="#{consultaControlador.exibirDemandas}"
+                                                                  value="Demandas"/>
+                                                    <h:outputText
+                                                            rendered="#{!(consultaControlador.exibirAtividades or consultaControlador.exibirDemandas)}"
+                                                            value="Selecionar"/>
+                                                </f:facet>
+                                                <f:facet name="input">
+                                                    <h:selectBooleanCheckbox title="Exibir Atividades"
+                                                                             value="#{consultaControlador.exibirAtividades}"
+                                                                             label="Atividades" onchange="filtrar();"/>
+                                                    <h:outputText value="Atividades" style="color:#555"/>
+                                                    <h:selectBooleanCheckbox
+                                                            value="#{consultaControlador.exibirDemandas}"
+                                                            label="Demandas" onchange="filtrar();"/>
+                                                    <h:outputText value="Demandas" style="color:#555"/>
+                                                </f:facet>
+                                            </p:inplace>
+                                            <!--FIM EXIBIR ATIVIDADE/DEMANDA-->
+
+                                            <p:remoteCommand name="filtrar"
+                                                             update=":lista_itens"
+                                                             actionListener="#{consultaControlador.atualizarListaTasks()}"/>
+
+                                            <p:commandLink style="padding-left: 10px;"
+                                                           update=":lista_itens formFiltro"
+                                                           actionListener="#{consultaControlador.limpar()}"
+                                                           title="Limpar"
+                                                           value="Limpar filtros">
+                                            </p:commandLink>
+                                        </div>
+                                    </h:form>
+
+                                    <!--REGIOES DIALOG-->
+                                    <p:dialog header="Regiões" widgetVar="dialogRegioes"
+                                              id="dialogRegioes" width="600px" closeOnEscape="true">
+                                        <h:form id="form_regioes" style="height: 300px; overflow-y: auto;">
+                                            <div class="form-group col-md-12">
+                                                <p:selectManyCheckbox hideNoSelectionOption="false" id="regiao"
+                                                                      value="#{consultaControlador.regioes}"
+                                                                      converter="#{regiaoConverter}" showCheckbox="true"
+                                                                      layout="pageDirection">
+                                                    <f:selectItem itemLabel="Todas" noSelectionOption="true"
+                                                                  value="#{null}"/>
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{consultaControlador.obterRegioes()}"
+                                                                   var="_regiao"
+                                                                   itemLabel="#{_regiao}" itemValue="#{_regiao}"/>
+                                                    <p:ajax oncomplete="filtrar();" event="change"
+                                                            update=":formFiltro:commandLink_regiao"/>
+                                                </p:selectManyCheckbox>
+                                                <br/>
+                                            </div>
+                                        </h:form>
+                                    </p:dialog>
+                                    <!--FIM REGIOES DIALOG-->
+
+                                    <!--LABELS DIALOG-->
+                                    <p:dialog header="Labels" id="dlgLabels" widgetVar="dialogLabels"
+                                              width="600px">
+                                        <h:form id="form_labels">
+                                            <div style="height: 400px; overflow-y: auto;">
+                                                <p:selectManyCheckbox id="grid"
+                                                                      value="#{consultaControlador.labels}"
+                                                                      layout="pageDirection"
+                                                                      converter="#{labelConverter}">
+                                                    <f:selectItems
+                                                            value="#{consultaControlador.obterLabelsOrdenados()}"
+                                                            var="_label" itemLabel="#{_label.descricao}"
+                                                            itemValue="#{_label}"/>
+                                                    <p:ajax oncomplete="filtrar();"
+                                                            update=":formFiltro:commandLink_labels"/>
+                                                </p:selectManyCheckbox>
+                                            </div>
+
+                                        </h:form>
+                                    </p:dialog>
+                                    <!--FIM LABELS DIALOG-->
+                                </div>
+                            </div>
+                            <!-- /.box-body -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Fim dos filtros -->
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <div class="box-body table-responsive no-padding">
+                            <h:form id="lista_itens">
+
+                                <p:growl id="msgs"/>
+                                <p:dataTable var="_task" id="taskTable"
+                                             value="#{consultaControlador.obterTasks()}"
+                                             tableStyleClass="table table-bordered table-striped"
+                                             paginatorPosition="bottom" paginator="true" rows="60"
+                                             rowIndexVar="index">
+                                    <p:column headerText="Data" width="80">
+                                        <h:outputText value="#{_task.inicio}"
+                                                      rendered="#{monitoramentoControlador.isHoje(_task.inicio)}">
+                                            <f:convertDateTime pattern="HH:mm" type="time"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{_task.inicio}"
+                                                      rendered="#{!monitoramentoControlador.isHoje(_task.inicio)}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time"/>
+                                        </h:outputText>
+                                        <h:outputText value="#{_task.fim}"
+                                                      rendered="#{_task.fim != null and _task.id != null  }">
+                                            <f:convertDateTime pattern="~HH:mm" type="time"/>
+                                        </h:outputText>
+                                    </p:column>
+                                    <p:column headerText="Região" width="100" styleClass="hidden-xs">
+                                        <h:outputText value="#{_task.regiao.descricao}"/>
+                                    </p:column>
+                                    <p:column headerText="Tipo" resizable="true" width="100" styleClass="hidden-xs">
+                                        <h:outputText rendered="#{_task.className == 'Atividade'}"
+                                                      value="Atividade"/>
+                                        <h:outputText rendered="#{_task.className == 'Demanda'}"
+                                                      value="Demanda"/>
+                                    </p:column>
+                                    <p:column headerText="Tipo de Atividade / Demanda" resizable="true" style="width: 200px" styleClass="hidden-xs">
+                                        <h:outputText rendered="#{_task.className == 'Atividade'}"
+                                                      value="#{_task.tipoAtividade.descricao}"/>
+                                        <h:outputText rendered="#{_task.className == 'Demanda'}"
+                                                      value="#{_task.tipo.label}"/>
+                                    </p:column>
+                                    <p:column headerText="Label" width="12%"
+                                              style="word-wrap: normal;white-space:normal;" styleClass="hidden-xs">
+                                        <h:outputText value="#{_task.labelFormatado}"
+                                                      title="#{_task.labelFormatado}"/>
+                                    </p:column>
+                                    <p:column headerText="Descrição" width="50%">
+                                        <h:outputText id="tip" value="#{_task.descricao}"
+                                                      style="white-space:pre-line;"/>
+                                        <p:tooltip id="toolTip" for="tip">
+                                            <h:outputText value="#{monitoramentoControlador.buscaResolucao(_task)}"/>
+                                        </p:tooltip>
+                                    </p:column>
+                                    <p:column headerText="Responsável" resizable="true" width="120"
+                                              rendered="#{monitoramentoControlador.responsavel == null}">
+                                        <h:outputText
+                                                value="#{_task.className == 'Atividade' ? _task.responsavel.sigla : _task.origem.sigla}"/>
+                                    </p:column>
+                                    <p:column headerText="Status" width="110" styleClass="hidden-xs">
+                                        <p:inplace
+                                                disabled="#{((!autenticador.podeAdicionarEditar(consultaControlador.modulo) || _task.className != 'Atividade' || _task.id == null))}">
+                                            <f:facet name="output">
+                                                <h:outputText value="#{_task.status.label }"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <!--  Somente para Atividade. Demanda não atera status por esta coluna-->
+                                                <h:selectOneMenu hideNoSelectionOption="false"
+                                                                 value="#{_task.status}"
+                                                                 style="width:7.5em; display:inline;"
+                                                                 styleClass="form-control">
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{factoryEnum.enumStatusAtividade}"
+                                                                   var="_enumStatusAtividade"
+                                                                   itemLabel="#{_enumStatusAtividade.label}"
+                                                                   itemValue="#{_enumStatusAtividade}"/>
+                                                    <p:ajax process="@this" onsuccess="filtrar();"
+                                                            listener="#{monitoramentoControlador.atualizarAtividade(_task)}"/>
+
+                                                </h:selectOneMenu>
+                                            </f:facet>
+                                        </p:inplace>
+                                        <h:panelGroup rendered="#{_task.id == null}">
+                                            <a href="#atividade#{_task.atividadeOrigem}">
+                                                <span><i class="fa fa-level-up"></i></span>
+                                            </a>
+                                        </h:panelGroup>
+                                    </p:column>
+
+                                </p:dataTable>
+
+                            </h:form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </ui:define>
+</ui:composition>

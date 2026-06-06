@@ -1,0 +1,203 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Cadastro de Workspace" />
+    <ui:param name="header2" value="Edição" />
+    <ui:param name="link" value="workspace" />
+    <ui:param name="localizacao" value="Cadastro de Workspace" />
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+
+                <div class="col-xs-12">
+
+                    <div class="box">
+                        <h:messages id="msg_form" styleClass="mensagem_erro" />
+                        <!-- form start -->
+                        <h:form role="form" id="form_workspace" prependId="false">
+
+                            <div class="box-body">
+                                <div class="form-group">
+                                    <h:outputLabel value="Título" for="titulo" />
+                                    <h:inputText styleClass="form-control" id="titulo" required="true" requiredMessage="Campo Título é obrigatório."
+                                                 value="#{manterWorkspaceControlador.workspace.titulo}" />
+                                </div>
+                                <div class="row" />
+                                <!-- Regiões -->
+                                <p:remoteCommand name="atualizaRegioes" update="dataTableRegiao"/>
+                                <div class="col-md-4">
+                                    <div class="col-md-12" style="overflow:auto; max-height: 300px;">
+                                        <p:dataTable value="#{manterWorkspaceControlador.workspace.regioes}"
+                                                     var="_regiao" id="dataTableRegiao">
+                                            <p:column headerText="Regiões">
+                                                <p:inplace>
+                                                    <h:inputText value="#{_regiao.descricao}" required="true" onblur="atualizaRegioes();" />
+                                                </p:inplace>    
+                                            </p:column>
+                                            <p:column width="15%">
+                                                <p:commandLink update="dataTableRegiao :msg_form"
+                                                               action="#{manterWorkspaceControlador.removeItem(_regiao)}">
+                                                    <span class="btn btn-danger btn-xs"><i
+                                                            class="ion-trash-a" /></span>
+                                                </p:commandLink>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+                                    <div />
+                                    <div class="col-md-10" style="margin-top: 5px">
+                                        <h:inputText value="#{manterWorkspaceControlador.novaRegiao}"
+                                                     styleClass="form-control" />
+                                    </div>
+                                    <div class="col-md-2" style="margin-top: 7px">
+                                        <p:commandLink update="dataTableRegiao"
+                                                       action="#{manterWorkspaceControlador.addRegiao()}">
+                                            <span class="btn btn-primary btn-xs"><i
+                                                    class="fa fa-plus-circle" /></span>
+                                        </p:commandLink>
+                                    </div>
+                                </div>
+                                <!-- Tipo de Atividade -->
+                                <p:remoteCommand name="atualizaTpAtividade" update="dataTableTipoAtividade"/>
+                                <div class="col-md-4">
+                                    <div class="col-md-12" style="overflow:auto; max-height: 300px;">
+                                        <p:dataTable value="#{manterWorkspaceControlador.workspace.tiposDeAtividade}"
+                                                     var="_tpAtividade" id="dataTableTipoAtividade">
+                                            <p:column headerText="Tipos de Atividade">
+                                                <p:inplace>
+                                                    <h:inputText value="#{_tpAtividade.descricao}" required="true" onblur="atualizaTpAtividade();"/>
+                                                </p:inplace>    
+                                            </p:column>
+                                            <p:column width="15%">
+                                                <p:commandLink update="dataTableTipoAtividade :msg_form"
+                                                               action="#{manterWorkspaceControlador.removeItem(_tpAtividade)}">
+                                                    <span class="btn btn-danger btn-xs"><i
+                                                            class="ion-trash-a" /></span>
+                                                </p:commandLink>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+                                    <div />
+                                    <div class="col-md-10" style="margin-top: 5px">
+                                        <h:inputText value="#{manterWorkspaceControlador.novoTipoAtividade}"
+                                                     styleClass="form-control" />
+                                    </div>
+                                    <div class="col-md-2" style="margin-top: 7px">
+                                        <p:commandLink update="dataTableTipoAtividade"
+                                                       action="#{manterWorkspaceControlador.addTipoAtividade()}">
+                                            <span class="btn btn-primary btn-xs"><i
+                                                    class="fa fa-plus-circle" /></span>
+                                        </p:commandLink>
+                                    </div>
+                                </div>
+
+                                <!-- Labels -->
+                                <p:remoteCommand name="atualizaLabel" update="dataTableLabel"/>
+                                <div class="col-md-4">
+                                    <div class="col-md-12" style="overflow:auto; max-height: 300px;">
+                                        <p:dataTable value="#{manterWorkspaceControlador.workspace.labels}"
+                                                     var="_label" id="dataTableLabel" >
+                                            <p:column headerText="Labels">
+                                                <p:inplace>
+                                                    <h:inputText value="#{_label.descricao}" required="true" onblur="atualizaLabel()"/>
+                                                </p:inplace>    
+                                            </p:column>
+                                            <p:column width="15%">
+                                                <p:commandLink update="dataTableLabel :msg_form"
+                                                               action="#{manterWorkspaceControlador.removeItem(_label)}">
+                                                    <span class="btn btn-danger btn-xs"><i
+                                                            class="ion-trash-a" /></span>
+                                                </p:commandLink>
+                                            </p:column>
+                                        </p:dataTable>
+                                    </div>
+                                    <div />
+                                    <div class="col-md-10" style="margin-top: 5px">
+                                        <h:inputText value="#{manterWorkspaceControlador.novoLabel}"
+                                                     styleClass="form-control"/>
+                                    </div>
+                                    <div class="col-md-2" style="margin-top: 7px">
+                                        <p:commandLink update="dataTableLabel"  
+                                                       action="#{manterWorkspaceControlador.addLabel()}">
+                                            <span class="btn btn-primary btn-xs"><i
+                                                    class="fa fa-plus-circle" /></span>
+                                        </p:commandLink>
+                                    </div>
+                                </div>
+                                
+                                <!-- fim Labels -->
+
+                            </div>
+                            
+                            <div class="row"/>
+                            <div class="col-md-1">
+                            	<p:commandLink id="btn_novo_documento" process="@this"
+                                                   title="Adicionar arquivo"
+                                                   onclick="document.getElementById('enviar_documento_input').click();">
+                                                    <span class="btn btn-primary btn-xs"><i
+                                                            class="fa fa-plus-circle"/> Novo Arquivo  </span>
+                                </p:commandLink>
+                            </div>
+                            
+                            <div class="col-md-7">
+                            	
+                            	<p:fileUpload id="enviar_documento" style="display: none ;"
+	                                          fileUploadListener="#{manterWorkspaceControlador.novoArquivo}"
+	                                          label="Selecione"
+	                                          auto="true"
+	                                          dragDropSupport="false"
+	                                          multiple="true"
+	                                          widgetVar="enviarDocumento"
+	                                          update="tabela_arquivos"/>
+	                                          
+	                             <p:dataTable id="tabela_arquivos" value="#{manterWorkspaceControlador.workspace.arquivos.toArray()}" var="_arquivo">
+	                             	<p:column headerText="Arquivo">
+	                             			<p:inplace id="label" editor="true" >
+                                                <h:inputText value="#{_arquivo.label}" style="width:80%"/>
+                                            </p:inplace>
+	                             	</p:column>
+	                             	<p:column headerText="Ação" width="100" style="text-align:center">
+	                             		<h:outputLink target="_blank" rendered="#{_arquivo.id != null}" value="#{request.contextPath}#{_arquivo.local}">
+	                             			<span class="btn btn-primary btn-info btn-xs"><i
+                                                        class="fa fa-file"/></span>
+	                             		</h:outputLink>
+	                             		<p:commandLink update="tabela_arquivos :msg_form"
+                                                       action="#{manterWorkspaceControlador.removerArquivo(_arquivo)}">
+                                        	<span class="btn btn-danger btn-xs"><i class="ion-trash-a" /></span>
+										</p:commandLink>
+	                             	</p:column>
+	                             </p:dataTable>
+                            </div>
+
+                            <!-- /.box-body -->
+                            
+                            <div class="row"/>
+
+                            <div class="box-footer">
+                                <h:commandLink styleClass="btn btn-default" value="Voltar"
+                                               action="workspace_lista.xhtml" />
+                                <h:commandLink rendered="#{autenticador.podeAdicionarEditar(manterWorkspaceControlador.modulo)}"
+                                                action="#{manterWorkspaceControlador.salvar()}"
+                                                styleClass="btn btn-primary" value="Salvar" />
+                            </div>
+                        </h:form>
+
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

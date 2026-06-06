@@ -1,0 +1,123 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Grupos de Permissões"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="grupo_de_permissoes"/>
+    <ui:param name="localizacao" value="Cadastro de Grupo de permissões"/>
+
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:messages styleClass="mensagem_erro"/>
+                        <h:form role="form" id="form_gp">
+                            <div class="box-body">
+                                <div class="col-md-2 form-group">
+                                    <h:outputLabel value="Nome" for="nome"/>
+                                    <h:inputText styleClass="form-control" id="nome"
+                                                 value="#{manterGrupoDePermissaoControlador.grupoDePermissoes.nome}"
+                                                 required="true" requiredMessage="O campo nome é obrigatório"/>
+                                </div>
+                                <div class="col-md-4 form-group">
+									<p:outputLabel value="Tipo" for="tipo" />
+									<h:selectOneMenu hideNoSelectionOption="false" id="tipo"
+										value="#{manterGrupoDePermissaoControlador.grupoDePermissoes.tipoGrupoPermissao}"
+										styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+										<f:selectItem itemLabel="..." />
+										<f:selectItems noSelectionValue="Selecione..."
+											value="#{factoryEnum.enumTipoGrupoPermissao}"
+											var="_tipoGrupoPermissao" itemLabel="#{_tipoGrupoPermissao.label}"
+											itemValue="#{_tipoGrupoPermissao}" />
+										<p:ajax update="modulo"/>
+									</h:selectOneMenu>
+                                </div>
+                                <div class="row" />
+                                <div class="col-md-4 form-group">
+									<p:outputLabel value="Módulo" for="modulo" />
+									<h:selectOneMenu hideNoSelectionOption="false" id="modulo"
+										value="#{manterGrupoDePermissaoControlador.permissao.modulo}"
+										styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+										<f:selectItem itemLabel="..." />
+										<f:selectItems noSelectionValue="Selecione..."
+											value="#{manterGrupoDePermissaoControlador.listaDeModulos()}"
+											var="_modulo" itemLabel="#{_modulo.label}"
+											itemValue="#{_modulo}" />
+									</h:selectOneMenu>
+                                </div>
+                                <div class="col-md-4 form-group">
+									<p:outputLabel value="Tipo de Acesso" for="acesso" />
+									<h:selectOneMenu hideNoSelectionOption="false" id="acesso"
+										value="#{manterGrupoDePermissaoControlador.permissao.tipoAcesso}"
+										styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+										<f:selectItem itemLabel="..." />
+										<f:selectItems noSelectionValue="Selecione..."
+											value="#{factoryEnum.enumTipoAcessos}"
+											var="_tipoAcesso" itemLabel="#{_tipoAcesso.label}"
+											itemValue="#{_tipoAcesso}" />
+									</h:selectOneMenu>
+                                </div>
+                                
+                                <div class="col-md-4 form-group">
+                                	<br />
+                                	<p:commandLink action="#{manterGrupoDePermissaoControlador.adicionarPermissao}"
+                                					update="table_permissoes"
+                                                    styleClass="btn btn-default">
+                                                   <i class="fa fa-plus"/>
+									</p:commandLink>
+                                </div>
+                                
+                                <div class="row"/>
+                                <div class="col-md-8">
+	                                <p:dataTable id="table_permissoes"
+	                                	value="#{manterGrupoDePermissaoControlador.grupoDePermissoes.permissoes}" 
+	                                	var="_permissao"
+	                                	tableStyleClass="table table-bordered table-striped"
+	                                    paginatorPosition="bottom">
+	                                    
+	                                	<p:column headerText="Módulo">
+	                                		<h:outputText value="#{_permissao.modulo.label}" />
+	                                	</p:column>
+	                                	<p:column headerText="Tipo de Acesso">
+	                                		<h:outputText value="#{_permissao.tipoAcesso.label}" />
+	                                	</p:column>
+	                                	<p:column headerText="Ação" styleClass="column-list-view-acao" rendered="#{autenticador.podeAdicionarEditar(manterGrupoDePermissaoControlador.modulo)}">
+	                                		<p:commandLink update="table_permissoes"
+		                                        onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+		                                        actionListener="#{manterGrupoDePermissaoControlador.removerPermissao(_permissao)}">
+												<span class="btn btn-primary btn-danger btn-list-view"><i
+		                                                class="ion-trash-a"/></span>
+		                                	</p:commandLink>
+	                                	</p:column>
+	                                </p:dataTable>
+                                </div>
+                                <div class="row"/>
+                                <div class="box-footer">
+                                    <h:commandLink action="grupo_de_permissoes"
+                                                   immediate="true"
+                                                   styleClass="btn btn-default"
+                                                   value="Voltar"/>
+                                    <h:commandLink rendered="#{autenticador.podeAdicionarEditar(manterGrupoDePermissaoControlador.modulo)}"
+                                                   action="#{manterGrupoDePermissaoControlador.salvar()}"
+                                                   styleClass="btn btn-primary" value="Salvar"/>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

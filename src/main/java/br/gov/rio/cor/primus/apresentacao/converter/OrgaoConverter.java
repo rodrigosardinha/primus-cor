@@ -1,0 +1,52 @@
+package br.gov.rio.cor.primus.apresentacao.converter;
+
+import br.gov.rio.cor.primus.dominio.Orgao;
+import br.gov.rio.cor.primus.recursos.repositorios.TodosOsOrgaos;
+
+import javax.faces.component.UIComponent;
+import javax.faces.context.FacesContext;
+import javax.faces.convert.Converter;
+import javax.inject.Inject;
+import javax.inject.Named;
+
+@Named("orgaoConverter")
+public class OrgaoConverter implements Converter {
+
+    @Inject
+    TodosOsOrgaos todosOsOrgaos;
+
+    @Override
+    public Object getAsObject(FacesContext fc, UIComponent uic, String string) {
+
+    	if(string == null || string.isEmpty()){
+    		return null;
+    	}
+    	
+        try {
+            Long.valueOf(string);
+        } catch (Exception e) {
+            return "";
+        }//try
+        return (Orgao) todosOsOrgaos.obterPorId(Long.valueOf(string));
+
+    }
+
+    @Override
+    public String getAsString(FacesContext fc, UIComponent uic, Object o) {
+    	
+    	if(o == null) {
+    		return "";
+    	}
+    	
+        if (!(o instanceof Orgao)) {
+            return null;
+        }
+
+        if (((Orgao) o).getId() == null) {
+            return null;
+        }
+
+
+        return ((Orgao) o).getId().toString();
+    }
+}

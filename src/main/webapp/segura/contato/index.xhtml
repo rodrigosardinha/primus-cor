@@ -1,0 +1,167 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+    <ui:param name="header1" value="Cadastro de contatos"/>
+    <ui:param name="header2" value="Lista"/>
+    <ui:param name="link" value="contato"/>
+    <ui:param name="localizacao" value="Cadastro de contatos"/>
+
+    <ui:define name="content">
+
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+            <div class="row botao_suspenso">
+                <h:form>
+                    <div class="col-md-12">
+                        <h:commandLink
+                                rendered="#{autenticador.podeAdicionarEditar(manterContatoControlador.modulo)}"
+                                action="#{manterContatoControlador.novo()}">
+                                            <span class="btn btn-primary btn-xs"><i
+                                                    class="fa fa-plus-circle"/> <b>Novo Contato</b> </span>
+                        </h:commandLink>
+                    </div>
+                </h:form>
+            </div>
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box box-danger">
+                        <div class="box-body">
+                            <div class="row">
+                                <h:form id="formFiltro">
+                                    <div class="col-md-12" style="font-size: 0.9em">
+
+                                        <!--ORGAO-->
+                                        <h:outputLabel value="Órgão:" for="orgao"/>
+                                        <p:inplace id="inplace_orgao" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText
+                                                        value="#{manterContatoControlador.orgao != null ? manterContatoControlador.orgao.sigla : 'Todos'}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <h:selectOneMenu hideNoSelectionOption="false"
+                                                                 id="orgao"
+                                                                 value="#{manterContatoControlador.orgao}"
+                                                                 style="width:10em; display:inline;"
+                                                                 styleClass="form-control"
+                                                                 converter="#{orgaoConverter}">
+                                                    <f:selectItem itemLabel="Todos"
+                                                                  noSelectionOption="true"
+                                                                  value="#{null}"/>
+                                                    <f:selectItems noSelectionValue="Selecione..."
+                                                                   value="#{manterContatoControlador.obterOrgaos()}"
+                                                                   var="_orgao"
+                                                                   itemLabel="#{_orgao.sigla}"
+                                                                   itemValue="#{_orgao}"/>
+                                                    <p:ajax process="@this" oncomplete="filtrar();"
+                                                            update="inplace_orgao"/>
+                                                </h:selectOneMenu>
+                                            </f:facet>
+                                        </p:inplace>
+                                        <!--FIM ORGAO-->
+
+                                        <p:outputLabel value="Nome: " for="acSimple"/>
+                                        <p:inplace id="inplace_nome" styleClass="inplace_filtro">
+                                            <f:facet name="output">
+                                                <h:outputText
+                                                        value="#{manterContatoControlador.contatoBuscado.nome != null ? manterContatoControlador.contatoBuscado.nome :'Todos'}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:autoComplete id="acSimple"
+                                                                completeMethod="#{manterContatoControlador.completeText}"
+                                                                value="#{manterContatoControlador.contatoBuscado}"
+                                                                converter="#{contatoConverter}"
+                                                                var="_contato" itemLabel="#{_contato.nome}"
+                                                                itemValue="#{_contato}"
+                                                                forceSelection="false"
+                                                                minQueryLength="3"
+                                                                emptyMessage="Nenhum registro encontrado.">
+                                                    <p:column style="width:10%">
+                                                        <h:outputText value="#{_contato.nome}"/>
+                                                    </p:column>
+                                                    <p:column>
+                                                        <h:outputText value="#{_contato.orgao.sigla}"/>
+                                                    </p:column>
+                                                    <p:column>
+                                                        <h:outputText value="#{_contato.telefonesTexto}"/>
+                                                    </p:column>
+                                                    <p:ajax event="itemSelect"
+                                                            listener="#{manterContatoControlador.listarEncontrados()}"
+                                                            update="inplace_nome :evento_lista"/>
+                                                </p:autoComplete>
+                                            </f:facet>
+                                        </p:inplace>
+
+                                        <p:commandLink style="padding-left: 10px;"
+                                                       update=":evento_lista formFiltro inplace_orgao"
+                                                       actionListener="#{manterContatoControlador.limpar()}"
+                                                       title="Limpar"
+                                                       value="Limpar filtros">
+                                        </p:commandLink>
+
+                                        <p:remoteCommand name="filtrar"
+                                                         update=":evento_lista formFiltro inplace_orgao"
+                                                         actionListener="#{manterContatoControlador.iniciar()}"/>
+
+                                    </div>
+                                </h:form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+
+                        <div class="box-body table-responsive no-padding">
+                            <h:form id="evento_lista">
+                                <p:dataTable var="_contato"
+                                             value="#{manterContatoControlador.obterLista()}"
+                                             tableStyleClass="table table-bordered table-striped"
+                                             paginatorPosition="bottom" paginator="true" rows="15">
+                                    <p:column headerText="Nome">
+                                        <h:outputText value="#{_contato.nome}"/>
+                                    </p:column>
+                                    <p:column headerText="Cargo">
+                                        <h:outputText value="#{_contato.cargo}"/>
+                                    </p:column>
+                                    <p:column headerText="Orgão" styleClass="hidden-xs hidden-sm">
+                                        <h:outputText value="#{_contato.orgao.sigla}"/>
+                                    </p:column>
+                                    <p:column headerText="Telefone(s)">
+                                        <h:outputText value="#{_contato.getTelefonesTexto()}"/>
+                                    </p:column>
+                                    <p:column headerText="Ações" styleClass="column-list-view-acao">
+                                        <h:commandLink
+                                                action="#{manterContatoControlador.editar(_contato)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+                                                class="ion-edit"/></span>
+                                        </h:commandLink>
+                                        <h:commandLink
+                                                rendered="#{autenticador.podeExcluir(manterContatoControlador.modulo)}"
+                                                onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+                                                action="#{manterContatoControlador.remover(_contato)}">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+                                                class="ion-trash-a"/></span>
+                                        </h:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:form>
+                        </div>
+                        <!-- /.box-body -->
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

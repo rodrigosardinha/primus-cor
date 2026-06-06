@@ -1,0 +1,205 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao_edit_gmaps.xhtml">
+
+	<ui:param name="header1" value="Cadastro de atividades" />
+	<ui:param name="header2" value="Comentários" />
+	<ui:param name="localizacao"
+		value="home > Cadastro de Atividades > Comentários" />
+
+	<ui:define name="content">
+		<!-- Full Width Column -->
+		<!-- Main content -->
+		<section class="content">
+
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<!-- form start -->
+						<div class="box-header with-border">
+							<div class="box-tools pull-right" style="top:-3px;">
+								<button type="button" class="btn btn-box-tool" 
+									data-widget="collapse">
+									<i class="fa fa-minus"></i>
+								</button>
+							</div>
+						</div>
+
+					<div class="box-body">
+						<div class="col-md-1 #{manterAtividadeControlador.atividade.colorCss}"
+							style="padding: 10px 20px; height: 100%;">
+							<i
+								class="icone_de_atencao fa #{manterAtividadeControlador.atividade.criticidade.icone}"
+								style="font-size: 2em;"
+								title="Criticidade #{manterAtividadeControlador.atividade.criticidade.label}" /><br />
+							<h:form>
+								<h:commandLink
+	                                   rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+											action="#{manterAtividadeControlador.editar(manterAtividadeControlador.atividade)}">
+											<span ><i style="color:black;"
+												class="ion-edit" /></span>
+								</h:commandLink>
+								<b><h:outputText value="##{manterAtividadeControlador.atividade.id}" /></b>
+								
+							</h:form>
+						
+						</div>
+						<div class="col-md-9">
+							<label>Descrição</label>
+							<h:outputText styleClass="form-control" style="height:auto;"
+								value="#{manterAtividadeControlador.atividade.descricao}" />
+						</div>
+						<div class="col-md-2">
+							<label>Início</label>
+							<h:outputText disabled="true" styleClass="form-control"
+								value="#{manterAtividadeControlador.atividade.inicio}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+							</h:outputText>
+						</div>
+
+						<div class="row" />
+
+						<div class="col-md-4">
+							<label>Região</label>
+							<h:outputText value="#{manterAtividadeControlador.atividade.regiao}"
+								styleClass="form-control" />
+						</div>
+						<div class="form-group col-md-4">
+							<label>Label</label>
+							<div class="form-control">
+								<ui:repeat var="_label" varStatus="status"
+									value="#{manterAtividadeControlador.atividade.labels.toArray()}">
+									<h:outputText
+										value="#{_label.descricao}#{status.last?'':' / '}" />
+								</ui:repeat>
+							</div>
+
+						</div>
+
+						<div class="row" />
+						<div class="form-group col-md-6" style="display: none">
+							<label>Endereço</label>
+							<h:outputText
+								value="#{manterAtividadeControlador.atividade.endereco}"
+								styleClass="form-control" />
+						</div>
+
+						<div class="form-group col-md-6" style="display: none">
+							<label>Instalação</label>
+							<h:outputText
+								value="#{manterAtividadeControlador.atividade.instalacao.descricao}"
+								styleClass="form-control" />
+						</div>
+
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-xs-12">
+				<!-- Comentários -->
+				<h:form id="form_comentarios">
+					<div class="box box-primary direct-chat direct-chat-primary">
+						<div class="box-header with-border">
+							<h3 class="box-title">Comentários</h3>
+
+							<div class="box-tools pull-right">
+								<button type="button" class="btn btn-box-tool"
+									data-widget="collapse">
+									<i class="fa fa-minus"></i>
+								</button>
+							</div>
+						</div>
+						<!-- /.box-header -->
+						<div class="box-body">
+							<!-- Conversations are loaded here -->
+							<div class="direct-chat-messages" style="height: 350px;">
+								<ui:repeat value="#{manterAtividadeControlador.atividade.comentariosOrdenados}" var="comentario" varStatus="status">
+									<div class="direct-chat-msg #{comentario.usuario.id == autenticador.usuario.id?'right':''}">
+										<div class="direct-chat-info clearfix">
+											<span class="direct-chat-name pull-left">
+												<h:outputText value="#{comentario.usuario.nome}"/>
+												<h:outputText rendered="#{comentario.usuario.orgao != null}" value=" (#{comentario.usuario.orgao.sigla})" />
+											</span>
+											 <span class="direct-chat-timestamp pull-right">
+												 <h:outputText value="#{comentario.data}">
+													<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+												 </h:outputText>
+											 </span>
+											 <span class="direct-chat-timestamp pull-right">
+												 <p:commandLink rendered="#{comentario.usuario.id == autenticador.usuario.id}" action="#{manterAtividadeControlador.editarComentario(comentario)}" update=":form_comentarios" process="@this" style="padding: 0 0 0 4px;"><i class="fa fa-pencil"></i></p:commandLink>
+												 <p:commandLink action="#{manterAtividadeControlador.removerComentario(comentario)}"
+												 	update=":form_comentarios" process="@this"
+												 	rendered="#{comentario.usuario.id == autenticador.usuario.id}" 
+												 	onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false" 
+												 	style="padding: 0 4px 0 2px;">
+												 	<i class="fa fa-trash"></i>
+												 </p:commandLink>
+											 </span>
+											 
+										</div>
+										<!-- /.direct-chat-info -->
+
+										<div class="direct-chat-text" style="margin-left: 10px;margin-right:10px; white-space:pre-line;">
+											<h:outputText id="comentario_texto" value="#{comentario.texto}" />
+										</div>
+										<div style="position:relative;width:10px;right:5px; float:left;">
+											
+										</div>
+										<!-- /.direct-chat-text -->
+									</div>
+
+								</ui:repeat>
+
+							</div>
+							<!-- /.direct-chat-pane -->
+						</div>
+						<!-- /.box-body -->
+						<div class="box-footer">
+
+							<div class="input-group">
+								<h:inputTextarea id="texto" rows="2" required="true" requiredMessage="Preencher o campo" value="#{manterAtividadeControlador.comentario.texto}" placeholder="Type Message ..."
+									styleClass="form-control"/>
+									<h:message for="texto" style="color:red"/>
+								 <span class="input-group-btn" style="vertical-align:top;">
+									<button class="btn btn-primary btn-flat btn-xs" title="Salvar" type="button" onclick="enviarComentario()"><i class="fa fa-save"></i></button><br/> 
+									<button class="btn btn-danger btn-flat btn-xs" title="Limpar" type="button" onclick="limpar()"><i class="fa fa-undo"></i></button>
+									<p:remoteCommand action="#{manterAtividadeControlador.salvarComentario}" name="enviarComentario" update="form_comentarios"/>
+									<p:remoteCommand action="#{manterAtividadeControlador.novoComentario}" name="limpar" update="form_comentarios"/>
+								</span>
+							</div>
+							<br/>
+							<h:commandLink rendered="false" action="#{manterAtividadeControlador.getOrigem()}" immediate="true" styleClass="btn btn-default" value="Voltar" />
+						</div>
+						
+						<!-- /.box-footer-->
+					</div>
+					
+				</h:form>
+				<!-- fim de comentários -->
+			</div>
+			
+			
+			
+			</div>
+			
+
+		</section>
+		<!-- /.content -->
+		<script type="text/javascript" defer="defer">
+			initialize('mapa');
+			marcar(document.getElementById('latitude').value,document.getElementById('longitude').value);
+			initAutocomplete();
+	 	</script>
+
+	</ui:define>
+</ui:composition>

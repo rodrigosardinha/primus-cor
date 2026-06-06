@@ -1,0 +1,28 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<p:dialog header="Demanda - Arquivos" id="dlgArquivos" widgetVar="dialogArquivos"
+		width="600px">
+		<h:form id="form_arquivos">
+			<div style="max-height: 350px; overflow-y: auto;">
+				<ui:repeat
+					value="#{manterDemandaControlador.demanda.arquivos.toArray()}"
+					var="_arquivo">
+					<div class="col-md-12">
+						<h:outputLink target="_blank"
+							value="#{request.contextPath}#{_arquivo.local}">
+							<span class="btn btn-primary btn-info btn-xs"><i
+								class="fa fa-file" /></span>
+						</h:outputLink>
+						<h:outputText style="padding-left:5px;" value="#{_arquivo.label}" />
+					</div>
+					<div class="row"></div>
+	
+				</ui:repeat>
+			</div>
+		</h:form>
+	</p:dialog>
+</ui:composition>

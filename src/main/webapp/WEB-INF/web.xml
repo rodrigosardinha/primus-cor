@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="3.0" xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd">
+    <context-param>
+        <param-name>primefaces.THEME</param-name>
+        <param-value>none</param-value>
+    </context-param>
+    <context-param>
+        <param-name>javax.faces.PROJECT_STAGE</param-name>
+        <param-value>Production</param-value>
+    </context-param>
+    <!-- Chave da API do Google Maps. Substitua pelo valor real no ambiente de deploy. -->
+    <context-param>
+        <param-name>primus.googleMapsApiKey</param-name>
+        <param-value>YOUR_GOOGLE_MAPS_API_KEY</param-value>
+    </context-param>
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>javax.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+    
+    <!-- Configuração Upload -->
+    <servlet>
+        <servlet-name>fileServlet</servlet-name>
+        <servlet-class>br.gov.rio.cor.primus.recursos.util.FileServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>fileServlet</servlet-name>
+        <url-pattern>/uploads/*</url-pattern>
+    </servlet-mapping>
+
+     <context-param>
+        <param-name>primefaces.UPLOADER</param-name>
+        <param-value>auto</param-value>
+    </context-param>
+
+    <filter>
+        <filter-name>PrimeFaces FileUpload Filter</filter-name>
+        <filter-class>
+            org.primefaces.webapp.filter.FileUploadFilter
+        </filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>PrimeFaces FileUpload Filter</filter-name>
+        <servlet-name>Faces Servlet</servlet-name>
+    </filter-mapping>
+    
+    <!-- fim de configuração de upload -->
+    <filter>
+        <filter-name>AuthenticationFilter</filter-name>
+        <filter-class>br.gov.rio.cor.primus.recursos.api.RestAuthenticationFilter</filter-class>
+    </filter>
+    <filter-mapping>
+      <filter-name>AuthenticationFilter</filter-name>
+      <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+    
+    <error-page>
+        <exception-type>javax.faces.application.ViewExpiredException</exception-type>
+        <location>/login.xhtml</location>
+    </error-page>
+    <error-page>
+	    <error-code>500</error-code>
+	    <location>/resources/erros/500.xhtml</location>
+	</error-page>
+	<error-page>
+	    <error-code>404</error-code>
+	    <location>/resources/erros/404.xhtml</location>
+	</error-page>            
+    
+    <session-config>
+        <session-timeout>
+            1220
+        </session-timeout>
+    </session-config>
+
+    <welcome-file-list>
+		<welcome-file>index.xhtml</welcome-file>
+		<welcome-file>index.html</welcome-file>
+	</welcome-file-list>
+    
+    
+    <!-- Segurança  
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Acesso Restrito</web-resource-name>
+            <url-pattern>/faces/admin/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Acesso Restrito</web-resource-name>
+            <url-pattern>/faces/segura/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+        </auth-constraint>
+    </security-constraint>
+    <login-config>
+        <auth-method>FORM</auth-method>
+        <form-login-config>
+            <form-login-page>/faces/login.xhtml</form-login-page>
+            <form-error-page>/faces/login.xhtml</form-error-page>
+        </form-login-config>
+    </login-config>
+    <security-role>
+        <role-name>user</role-name>
+    </security-role>
+    <security-role>
+        <role-name>admin</role-name>
+    </security-role>
+    -->
+    <filter>
+        <filter-name>CharsetFilter</filter-name>
+        <filter-class>br.gov.rio.cor.primus.recursos.util.CharsetFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    <filter-mapping>
+        <filter-name>CharsetFilter</filter-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </filter-mapping>
+    
+    <!-- Filtro de sessão para o Fetch Lazy funcionar 
+    <filter>
+	    <filter-name>ConnectionFilter</filter-name>
+	    <filter-class>br.gov.rio.cor.primus.recursos.util.ConnectionFilter</filter-class>
+	</filter>
+	<filter-mapping>
+	    <filter-name>ConnectionFilter</filter-name>
+	    <url-pattern>/*</url-pattern>
+	</filter-mapping> -->
+    <!-- fim do filtro lazy -->
+    <!-- Filtro de autenticação -->
+    <!--<filter>
+            <filter-name>LoginFilter</filter-name>
+            <filter-class>br.gov.rio.cor.primus.recursos.util.LoginFilter</filter-class>
+    </filter>
+
+    <filter-mapping>
+            <filter-name>LoginFilter</filter-name>
+            <url-pattern>/segura/*</url-pattern>
+    </filter-mapping> -->
+    
+    <context-param>
+        <param-name>javax.faces.DATETIMECONVERTER_DEFAULT_TIMEZONE_IS_SYSTEM_TIMEZONE</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    
+    	<!-- web fonts -->
+	<mime-mapping>
+		<extension>eot</extension>
+		<mime-type>application/vnd.ms-fontobject</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>otf</extension>
+		<mime-type>font/opentype</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>ttf</extension>
+		<mime-type>application/x-font-ttf</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>woff</extension>
+		<mime-type>application/x-font-woff</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>woff2</extension>
+		<mime-type>application/x-font-woff2</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>svg</extension>
+		<mime-type>image/svg+xml</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>ico</extension>
+		<mime-type>image/x-icon</mime-type>
+	</mime-mapping>
+	<mime-mapping>
+		<extension>png</extension>
+		<mime-type>image/png</mime-type>
+	</mime-mapping>
+    
+</web-app>

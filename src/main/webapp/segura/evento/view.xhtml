@@ -1,0 +1,151 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Atividades" />
+	<ui:param name="header2" value="Lista" />
+	<ui:param name="localizacao"
+		value="home > Eventos > 
+  Visualizar Evento" />
+
+	<ui:define name="content">
+
+		<!-- Full Width Column -->
+
+		<!-- Main content -->
+		<section class="content"> <!-- title row -->
+		<div class="row botao_suspenso">
+			<h:form>
+				<div class="col-md-12">
+
+					<h:link outcome="evento">
+						<span class="btn btn-default btn-xs"> <b>Lista de
+								Eventos</b>
+						</span>
+					</h:link>
+
+					<h:commandLink
+						action="#{manterAtividadeControlador.novo(manterEventoControlador.evento)}">
+						<span class="btn btn-primary btn-xs"><i
+							class="fa fa-plus-circle" /> <b>Nova Atividade</b> </span>
+					</h:commandLink>
+
+				</div>
+			</h:form>
+		</div>
+
+		<div class="box box-solid">
+			<div class="box-header with-border">
+				<div class="col-md-6">
+					<i class="fa fa-calendar-o"></i>
+					<h3 class="box-title">
+						<h:outputText value="#{manterEventoControlador.evento.titulo}" />
+					</h3>
+				</div>
+
+			</div>
+			<!-- /.box-header -->
+			<div class="box-body">
+				<div class="col-md-6">
+					<dl class="dl-horizontal">
+
+						<dt>Início:</dt>
+						<dd>
+							<h:outputText value="#{manterEventoControlador.evento.inicio}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+							</h:outputText>
+						</dd>
+						<dt>Local</dt>
+						<dd>
+							<h:outputText
+								value="#{manterEventoControlador.evento.instalacao.descricao}" />
+						</dd>
+					</dl>
+				</div>
+				<div class="col-md-6">
+					<dl class="dl-horizontal">
+						<dt>Fim</dt>
+						<dd>
+							<h:outputText value="#{manterEventoControlador.evento.fim}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
+							</h:outputText>
+						</dd>
+						<dt>Cluster</dt>
+						<dd>
+							<h:outputText
+								value="#{manterEventoControlador.evento.instalacao.cluster.descricao}" />
+						</dd>
+
+					</dl>
+				</div>
+
+			</div>
+			<!-- /.box-body -->
+		</div>
+		<!-- /.box -->
+
+		<div class="row">
+
+			<div class="col-xs-12">
+				<div class="box">
+
+					<div class="box-body table-responsive no-padding">
+						<h:form id="evento_lista">
+							<p:dataTable var="_atividade"
+								value="#{manterEventoControlador.evento.atividadesOrdenadas()}"
+								tableStyleClass="table table-bordered table-striped"
+								paginatorPosition="bottom" paginator="true" rows="15">
+								<p:column headerText="Iniciar">
+									<h:outputText value="#{_atividade.inicioHoraReal()}"
+										style="#{_atividade.id == null ? 'font-weight: bold;':''}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+									</h:outputText>
+									<h:outputText style="float:right;padding-right:7px; #{_atividade.id == null ? 'font-weight: bold;':''}"
+										value=" &nbsp;(#{_atividade.inicio})"></h:outputText>
+								</p:column>
+								<p:column headerText="Responsável">
+									<h:outputText value=" #{_atividade.responsavel.sigla}"></h:outputText>
+								</p:column>
+								<p:column headerText="Descricao">
+									<h:outputText value="#{_atividade.descricao}" style="#{_atividade.id == null ? 'font-weight: bold;':''}" />
+								</p:column>
+								<p:column headerText="Criticidade">
+									<h:outputText value="#{_atividade.criticidade.label}" />
+								</p:column>
+								<p:column headerText="Status">
+									<h:outputText value="#{_atividade.status.label}" />
+								</p:column>
+								<p:column headerText="Ações" styleClass="column-list-view-acao">
+									<h:commandLink disabled="#{_atividade.id == null}"
+										action="#{manterAtividadeControlador.editar(_atividade)}">
+										<span
+											class="btn #{_atividade.id == null ? 'btn-default disabled':'btn-primary btn-success btn-list-view'} "
+											style=""><i class="ion-edit" /></span>
+									</h:commandLink>
+									<h:commandLink disabled="#{_atividade.id == null}"
+									onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+										action="#{manterAtividadeControlador.remover(_atividade)}">
+										<span
+											class="btn #{_atividade.id == null ? 'btn-default disabled':'btn-primary btn-danger btn-list-view'}"><i
+											class="ion-trash-a" /></span>
+									</h:commandLink>
+								</p:column>
+							</p:dataTable>
+						</h:form>
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+
+		</section>
+		<!-- /.content -->
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,215 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:f="http://java.sun.com/jsf/core">
+
+	<div id="logo_dashboard"
+		style="display: none; top: 55px; left: 0px; position: fixed;">
+		<h:graphicImage value="/resources/img/logonova2.png"
+			style=" height: 47px;border:2px solid white" />
+	</div>
+	<h:form id="form_dashboard">
+		<div id="new_dashboard"
+			style="position: fixed; left: 1px; top; 50 px; width: 65px;">
+			<div class="box " style="padding-top: 5px;">
+				<!--  Aguardando -->
+				<div class="box_info_lateral bg-white"
+					style="background-color: #E0E0E0;" title="Aguardando">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-clock-o"></i>
+						</span>
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalAtividadeAguardando}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalAtividadeAguardando/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalAtividadeAguardando/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+					</div>
+				</div>
+
+				<!--  Em andamento -->
+				<div class="box_info_lateral bg-teal"
+					style="background-color: #E0E0E0;" title="Andamento">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-cogs"></i>
+						</span>
+
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalAtividadeEmAndamento}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalAtividadeEmAndamento/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalAtividadeEmAndamento/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+
+					</div>
+				</div>
+
+				<!--  Concluída -->
+				<div class="box_info_lateral bg-light-green" title="Concluída">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-thumbs-o-up"></i>
+						</span>
+						<div class="valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalAtividadeConcluida}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalAtividadeConcluida/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalAtividadeConcluida/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+					</div>
+				</div>
+
+				<!--  Atrasada -->
+				<div class="box_info_lateral bg-red" title="Atrasada">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-thumbs-o-down"></i>
+						</span>
+
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalAtividadeAtrasada}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalAtividadeAtrasada/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								value="#{monitoramentoControlador.totalAtividadeAtrasada/monitoramentoControlador.totalDeAtividades}"
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}">
+								<f:convertNumber maxFractionDigits="0" type="percent" />
+							</h:outputText>
+						</div>
+
+					</div>
+				</div>
+
+				<!-- Demanda -->
+				<!-- Informação -->
+				<div class="box_info_lateral bg-light-blue" title="Informação">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-info-circle"></i>
+						</span>
+
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalDemandaInformacao}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalDemandaInformacao/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalDemandaInformacao/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+
+					</div>
+				</div>
+
+				<!-- Ocorrência Aberta -->
+				<div class="box_info_lateral bg-yellow" title="Ocorrência Aberta">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-bomb"></i>
+						</span>
+
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalDemandaAberta}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalDemandaAberta/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalDemandaAberta/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+
+					</div>
+				</div>
+
+				<!-- Ocorrência Concluído -->
+				<div class="box_info_lateral bg-green-active"
+					title="Ocorrência Concluído">
+					<div class="sombra">
+						<span class="icone"> <i class="fa fa-bomb"></i> <i
+							class="fa fa-check"
+							style="position: relative; top: -2px; left: -25px; font-size: 0.5em; color: #00a65a;"></i>
+						</span>
+
+						<div class=" valor">
+							<h:outputText
+								value="#{monitoramentoControlador.totalDemandaFechada}" />
+						</div>
+
+						<div class="progresso_fundo">
+							<div
+								style="width: #{monitoramentoControlador.totalDemandaFechada/monitoramentoControlador.totalDeAtividades*100}%"
+								class="progresso_valor" />
+						</div>
+						<div class="percentual">
+							<h:outputText
+								rendered="#{monitoramentoControlador.totalDeAtividades >0}"
+								value="#{monitoramentoControlador.totalDemandaFechada/monitoramentoControlador.totalDeAtividades}">
+								<f:convertNumber minFractionDigits="0" maxFractionDigits="0"
+									type="percent" />
+							</h:outputText>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</h:form>
+</ui:composition>

@@ -1,0 +1,18 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets">
+
+	<!-- Content Header (Page header) -->
+	<section class="content-header">
+		<h1>
+		  	<h:outputText value="#{header1}" />
+		  	<small><h:outputText value="#{header2}"/></small>
+		</h1>
+	  	<ol class="breadcrumb">
+	    	<li><h:link outcome="home"><i class="fa fa-globe"></i> Home </h:link> > <h:link outcome="#{link}"> <h:outputText value="#{localizacao}"/></h:link></li>
+	    	<!-- <li class="active">Dashboard</li> -->
+	  	</ol>
+	</section>
+
+</ui:composition>

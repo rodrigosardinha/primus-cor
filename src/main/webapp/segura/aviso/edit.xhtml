@@ -1,0 +1,53 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:ui="http://java.sun.com/jsf/facelets"
+				xmlns:h="http://java.sun.com/jsf/html"
+				template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+	<ui:param name="header1" value="Avisos" />
+	<ui:param name="header2" value="Edição" />
+	<ui:param name="link" value="aviso" />
+	<ui:param name="localizacao"
+		value="Aviso" />
+
+	<ui:define name="content">
+		<!-- Full Width Column -->
+		<!-- Main content -->
+		<section class="content">
+			<div class="row">
+				<div class="col-xs-12">
+					<div class="box">
+						<!-- form start -->
+						<h:form role="form" id="form_aviso">
+							<h:messages />
+							<div class="box-body">
+								<div class="col-md-8 form-group">
+									<h:outputLabel value="Nome" for="nome" />
+									<h:inputText styleClass="form-control" id="nome"
+										value="#{manterAvisoControlador.mensagem}"/>
+								</div>
+								<div class="col-md-4 form-group">
+									<h:outputLabel value="Ativo" for="ativo" /> <br />
+									<h:selectBooleanCheckbox   id="ativo"
+										value="#{manterAvisoControlador.ativo}"/>
+								</div>
+							</div>
+							<!-- /.box-body -->
+	
+							<div class="box-footer">
+								<h:commandLink action="home" immediate="true" styleClass="btn btn-default"
+									value="Voltar" />
+								<h:commandLink rendered="#{autenticador.podeAdicionarEditar(manterAvisoControlador.modulo)}"
+	                                                            action="#{manterAvisoControlador.salvar()}"
+									styleClass="btn btn-primary" value="Salvar" />
+							</div>
+						</h:form>
+					</div>
+					<!-- /.box -->
+				</div>
+			</div>
+		</section>
+		<!-- /.content -->
+	</ui:define>
+</ui:composition>

@@ -1,0 +1,94 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+	<ui:param name="header1" value="Cadastro de eventos" />
+	<ui:param name="header2" value="Lista" />
+	<ui:param name="link" value="evento" />
+	<ui:param name="localizacao" value="Cadastro de Eventos" />
+
+	<ui:define name="content">
+
+		<!-- Full Width Column -->
+
+		<!-- Main content -->
+		<section class="content">
+		<div class="row botao_suspenso">
+			<h:form>
+				<div class="col-md-12">
+
+					<h:commandLink action="#{manterEventoControlador.novo()}">
+						<span class="btn btn-primary btn-xs"><i
+							class="fa fa-plus-circle" /> <b>Novo Evento</b> </span>
+					</h:commandLink>
+
+				</div>
+			</h:form>
+		</div>
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+
+					<div class="box-body table-responsive no-padding">
+						<h:form id="evento_lista">
+							<p:dataTable var="_evento"
+								value="#{manterEventoControlador.obterLista()}"
+								tableStyleClass="table table-bordered table-striped"
+								paginatorPosition="bottom" paginator="true" rows="15">
+								<p:column headerText="Titulo">
+									<h:outputText value="#{_evento.titulo}" />
+								</p:column>
+								<p:column headerText="Status">
+									<h:outputText value="#{_evento.status.label}" />
+								</p:column>
+								<p:column headerText="Instalação"
+									styleClass="hidden-xs hidden-sm">
+									<h:outputText value="#{_evento.instalacao.descricao}" />
+								</p:column>
+								<p:column headerText="Início">
+									<h:outputText value="#{_evento.inicio}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+									</h:outputText>
+								</p:column>
+								<p:column headerText="Fim">
+									<h:outputText value="#{_evento.fim}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+									</h:outputText>
+								</p:column>
+								<p:column headerText="Ações" styleClass="column-list-view-acao">
+									<h:commandLink
+										action="#{manterEventoControlador.editar(_evento)}">
+										<span class="btn btn-primary btn-success btn-list-view"><i
+											class="ion-edit" /></span>
+									</h:commandLink>
+									<h:commandLink
+										onclick="if (!confirm('Tem certeza que deseja excluir esse registro?')) return false"
+										action="#{manterEventoControlador.remover(_evento)}">
+										<span class="btn btn-primary btn-danger btn-list-view"><i
+											class="ion-trash-a" /></span>
+									</h:commandLink>
+									<h:commandLink
+										action="#{manterEventoControlador.visualizar(_evento)}">
+										<span class="btn btn-primary btn-warning btn-list-view"> <i
+											class="fa fa-tasks" />
+										</span>
+									</h:commandLink>
+								</p:column>
+							</p:dataTable>
+						</h:form>
+					</div>
+					<!-- /.box-body -->
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+		</section>
+		<!-- /.content -->
+	</ui:define>
+</ui:composition>

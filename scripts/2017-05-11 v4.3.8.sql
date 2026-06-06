@@ -1,0 +1,1 @@
+ALTER TABLE `Escala` CHANGE `data` `data` DATE NULL;

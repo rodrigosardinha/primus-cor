@@ -1,0 +1,156 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+    <ui:param name="header1" value="Cadastro de usuarios"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="contato"/>
+    <ui:param name="localizacao"
+              value="Cadastro de Contatos"/>
+
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content">
+
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:form role="form" id="form_usuario">
+                            <h:inputHidden value="#{manterUsuarioControlador.usuario.id}"/>
+
+                            <h:messages styleClass="mensagem_erro"/>
+
+                            <div class="box-body">
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="Nome" for="nome"/>
+                                    <p:inputText styleClass="form-control" id="nome"
+                                                 value="#{manterUsuarioControlador.usuario.nome}"
+                                                 required="true" requiredMessage="O campo Nome é obrigatório"/>
+                                </div>
+
+                                <div class="col-md-4 form-group">
+                                    <p:outputLabel value="Grupo de permissões de sistema"
+                                                   for="grupoDePermissoesSistema"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="grupoDePermissoesSistema"
+                                                     value="#{manterUsuarioControlador.usuario.grupoDePermissoes}"
+                                                     converter="#{grupoDePermissoesConverter}"
+                                                     required="true"
+                                                     requiredMessage="Selecione um Grupo de permissões para o usuário."
+                                                     styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterUsuarioControlador.listarGruposDePermissoes()}"
+                                                       var="_grupo"
+                                                       itemLabel="#{_grupo.nome}" itemValue="#{_grupo}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="col-md-1 form-group">
+                                    <p:outputLabel value="Ativo" for="ativo"/>
+                                    <h:selectBooleanCheckbox styleClass="checkbox" id="ativo"
+                                                             value="#{manterUsuarioControlador.usuario.ativo}"/>
+                                </div>
+                                <div class="row"/>
+                                <!-- Fazer a quebra de linha -->
+
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="Login" for="login"/>
+                                    <p:inputText styleClass="form-control" id="login"
+                                                 required="true" requiredMessage="O campo Login é obrigatório"
+                                                 value="#{manterUsuarioControlador.usuario.login}">
+                                        <f:validator binding="#{novoLoginValidator}"/>
+                                        <f:attribute name="usuarioId" value="#{manterUsuarioControlador.usuario.id}"/>
+                                    </p:inputText>
+                                </div>
+
+                                <div class="col-md-3 form-group">
+                                    <p:outputLabel value="Senha" for="senha"/>
+                                    <p:password styleClass="form-control" id="senha"
+                                                value="#{manterUsuarioControlador.senha}">
+                                        <f:validator validatorId="passwordValidator"/>
+                                        <f:attribute name="confirmPassword" value="#{confirmPassword}"/>
+                                        <f:attribute name="usuarioId"
+                                                     value="#{manterUsuarioControlador.usuario.id}"/>
+                                    </p:password>
+                                </div>
+
+                                <div class="col-md-3 form-group">
+                                    <p:outputLabel value="Confirme a senha" for="senhaConfirmacao"/>
+                                    <p:password id="senhaConfirmacao" binding="#{confirmPassword}"
+                                                styleClass="form-control" required="false">
+
+                                    </p:password>
+                                    <h:message for="senhaConfirmacao" style="color:red"/>
+
+                                </div>
+
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="Orgão" for="orgao"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="orgao"
+                                                     value="#{manterUsuarioControlador.usuario.orgao}"
+                                                     styleClass="form-control" converter="#{orgaoConverter}">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterUsuarioControlador.obterOrgaos()}" var="_orgao"
+                                                       itemLabel="#{_orgao.sigla} - #{_orgao.nome}"
+                                                       itemValue="#{_orgao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="Workspace" for="workspace"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="workspace"
+                                                     value="#{manterUsuarioControlador.usuario.workspaceSelecionado}"
+                                                     styleClass="form-control" converter="#{entityConverter}">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterUsuarioControlador.obterWorkspaces()}"
+                                                       var="_workspace"
+                                                       itemLabel="#{_workspace.titulo}"
+                                                       itemValue="#{_workspace}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+
+                                <div class="row"/>
+
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="e-mail" for="email"/>
+                                    <h:inputText styleClass="form-control" id="email"
+                                                 value="#{manterUsuarioControlador.usuario.email}"/>
+                                </div>
+
+                                <div class="col-md-6 form-group">
+                                    <p:outputLabel value="Telefone" for="telefone"/>
+                                    <h:inputText styleClass="form-control" id="telefone"
+                                                 value="#{manterUsuarioControlador.usuario.telefone}"/>
+                                </div>
+
+                                <!-- /.box-body -->
+                                <div class="row"/>
+                                <div class="box-footer">
+                                    <h:commandLink action="usuario" styleClass="btn btn-default"
+                                                   value="Voltar"/>
+                                    <h:commandLink
+                                            rendered="#{autenticador.podeAdicionarEditar(manterUsuarioControlador.modulo)}"
+                                            action="#{manterUsuarioControlador.salvar()}"
+                                            styleClass="btn btn-primary" value="Salvar"/>
+                                </div>
+                            </div>
+                        </h:form>
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+        </section>
+        <!-- /.content -->
+    </ui:define>
+</ui:composition>

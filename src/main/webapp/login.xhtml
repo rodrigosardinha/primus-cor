@@ -1,0 +1,92 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
+	template="/WEB-INF/templates/olimpo_padrao.xhtml">
+
+<h:head>
+	<title>Primus</title>
+	<!--    	<meta http-equiv="Content-Type" content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport' /> -->
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<h:outputStylesheet name="bootstrap/css/bootstrap.css" />
+	<h:outputStylesheet name="font-awesome-4.3.0/css/font-awesome.css" />
+	<h:outputStylesheet name="ionicons-2.0.1/css/ionicons.css" />
+	<h:outputStylesheet name="tema/css/AdminLTE.css" />
+   	<h:outputStylesheet name="stylesheet/primehack.css" />
+	<h:outputStylesheet name="plugins/iCheck/square/blue.css" />
+
+	<!-- jQuery 2.1.4 -->
+	<h:outputScript name="plugins/jQuery/jQuery-2.1.4.min.js" />
+	<!-- Bootstrap 3.3.2 JS -->
+	<h:outputScript name="bootstrap/js/bootstrap.min.js" />
+	<!-- iCheck -->
+	<h:outputScript name="plugins/iCheck/icheck.min.js" />
+
+</h:head>
+<h:body styleClass="login-page">
+	<h:outputStylesheet name="bootstrap/css/bootstrap.css" />
+	<div style="text-align:center; position:relative;margin-top:2%">
+		<h:graphicImage value="/resources/img/logohori.png" style=";border:1px solid white" height="115px;"/>
+
+	</div>
+	<div class="login-box" style="margin-top:2%">
+			
+		<div class="login-logo">
+			
+		</div>
+		<!-- /.login-logo -->
+		
+		<div class="login-box-body">
+			<p:growl id="messages" showDetail="true" life="30000" />
+
+			<p class="login-box-msg">
+				<span style="font-size: 2em">Primus</span> <br />Autenticação
+			</p>
+			
+			<h:form id="logForm">
+				<div class="form-group has-feedback">
+					<h:inputText styleClass="form-control" id="login"
+						value="#{autenticador.login}" /><br />
+						 <span class="fa fa-user form-control-feedback" style="padding-top:10px;"></span>
+				</div>
+				<p:focus for="login"/>
+				<div class="form-group has-feedback">
+					<h:inputSecret class="form-control"
+						value="#{autenticador.senha}" />
+						 <span aria-hidden="true" style="padding-top:10px;"
+						class="fa fa-unlock-alt form-control-feedback"></span>
+				</div>
+				<div class="row">
+					<div class="col-xs-8">
+					</div>
+					<!-- /.col -->
+					<div class="col-xs-4">
+						<h:commandButton type="submit" action="#{autenticador.doLogin()}" styleClass="btn btn-primary btn-block btn-flat" value="Entrar" />
+					</div>
+					<!-- /.col -->
+				</div>
+			</h:form>
+		</div>
+		<!-- /.login-box-body -->
+		
+	</div>
+	<!-- /.login-box -->
+	<script>
+      $(function () {
+        $('input').iCheck({
+          checkboxClass: 'icheckbox_square-blue',
+          radioClass: 'iradio_square-blue',
+          increaseArea: '20%' // optional
+        });
+      });
+    </script>
+	
+</h:body>
+
+		<ui:include src="/WEB-INF/templates/rodape.xhtml" />
+
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:s="http://jboss.com/products/seam/taglib"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_sem_temporizador_sessao.xhtml">
+
+    <ui:param name="header1" value="Monitoramento" />
+    <ui:param name="header2" value="" />
+    <ui:param name="link" value="monitoramento" />
+    <ui:param name="localizacao" value="Monitoramento de Atividades" />
+
+    <ui:define name="content">
+
+        <p:ajaxStatus onstart="document.getElementById('loading').style.display='';" onsuccess="document.getElementById('loading').style.display='none';" />
+
+		<div id="loading" style="border: 1px black; display:none; background-color:rgba(57,219,247,0.5); position:fixed; z-index:10; right:5px; bottom:35px"><h:graphicImage height="32px" name="img/preloading3.gif" /></div>
+
+        <!-- Full Width Column -->
+        <!-- Main content -->
+        <section class="content"> <!-- title row -->
+        	<!-- Dashboard -->
+			<ui:include src="dashboard.xhtml" />			
+	        <div style="margin-left: 40px;">
+	            <div class="row">
+	                <div class="col-xs-12">
+	                    <div class="box box-danger">
+	                        <div class="box-body">
+	                            <div class="row">
+	                                <ui:include src="filtros.xhtml" />
+	                            </div>
+	                        </div>
+	                        <!-- /.box-body -->
+	                    </div>
+	                </div>
+	            </div>
+	            <!-- Fim dos filtros -->
+	            
+	            <div class="row">
+	                <div class="col-xs-12">
+	                    <div class="box">
+	                        <div class="box-body table-responsive no-padding">
+	                            <h:form id="evento_lista">
+	                                <p:growl id="msgs" />
+	                                <p:poll interval="40" update="evento_lista :form_dashboard"
+	                                        listener="#{monitoramentoControlador.atualizarListaTasks()}" />
+	                                <p:dataTable var="_task" id="taskTable"
+	                                             value="#{monitoramentoControlador.obterTasks()}"
+	                                             tableStyleClass="table table-bordered table-striped"
+	                                             paginatorPosition="bottom" paginator="true" rows="60"
+	                                             rowIndexVar="index"
+	                                             rowStyleClass="#{_task.colorCss}">
+	                                    <p:column headerText="Início" width="80" style="#{monitoramentoControlador.styleEmVisaoSimplificada()}">
+	                                        <h:outputText value="#{_task.inicio}" rendered="#{monitoramentoControlador.isHoje(_task.inicio)}">
+	                                            <f:convertDateTime pattern="HH:mm" type="time" />
+	                                        </h:outputText>
+	                                        <h:outputText value="#{_task.inicio}" rendered="#{!monitoramentoControlador.isHoje(_task.inicio)}">
+	                                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="time" />
+	                                        </h:outputText>
+	                                        <h:outputText value="#{_task.fim}" rendered="#{_task.fim != null and _task.id != null  }">
+	                                            <f:convertDateTime pattern="~HH:mm" type="time" />
+	                                        </h:outputText>
+	                                    </p:column>
+	                                    <p:column headerText="Info" resizable="true" width="50" styleClass="hidden-xs" rendered="#{!monitoramentoControlador.visaoSimplificada}">
+	                                    	<a name="atividade#{_task.id}" />
+	                                        <p:commandLink rendered="#{monitoramentoControlador.isPodeEditar(_task) and _task.id != null}" action="#{monitoramentoControlador.editarDemanda(_task)}" ajax="false">
+	                                            <span
+	                                                class="fa #{_task.className=='Atividade'?'fa-calendar-o':_task.tipo.icone}"
+	                                                title="#{_task.className}" />
+	                                        </p:commandLink>
+                                        	<span style="#{monitoramentoControlador.isPodeEditar(_task)?'display:none':''}"
+                                                class="fa #{_task.className=='Atividade'?'fa-calendar-o':_task.tipo.icone}"
+                                                title="#{_task.className}" />
+	                                        <span class="icone_de_atencao fa #{_task.criticidade.icone}"
+	                                              title="Criticidade #{_task.criticidade.label}" />
+	                                              
+	                                        <p:commandLink rendered="#{_task.className=='Atividade' and _task.id != null and _task.maisInformacoes != ''}" actionListener="#{monitoramentoControlador.selecionarTask(_task)}" update=":form_info" onclick="PF('dialogInfo').show();">
+	                                            <span
+	                                               class="fa fa-plus-square" 
+	                                               title="Mais informações" >
+	                                           </span>
+	                                        </p:commandLink>
+
+	                                       	<h:panelGroup rendered="#{_task.className=='Atividade' and _task.id != null and _task.arquivos.size() gt 0}">
+	                                       		<p:commandLink  
+													actionListener="#{manterAtividadeControlador.selecionar(_task)}" update=":form_arquivos_atividade" oncomplete="PF('dialogArquivosAtividade').show();">
+													<span class="fa fa-files-o" title="Arquivos" />
+												</p:commandLink>
+											</h:panelGroup>
+											
+											<h:panelGroup rendered="#{_task.className=='Demanda' and _task.id != null and _task.arquivos.size() gt 0}">
+	                                       		<p:commandLink  
+													actionListener="#{manterDemandaControlador.selecionar(_task)}" update=":form_arquivos" oncomplete="PF('dialogArquivos').show();">
+													<span class="fa fa-files-o" title="Arquivos" />
+												</p:commandLink>
+											</h:panelGroup>
+
+											<h:panelGroup rendered="#{_task.id != null}">
+												<p:commandLink
+														actionListener="#{monitoramentoControlador.enviarAvisoComando(_task)}" update=":form_arquivos :evento_lista" onclick="if (!confirm('Confirma o envio do aviso?')) return false">
+                                                    <h:graphicImage value="/resources/img/icone_comando.png" title="Enviar aviso para o Comando" />
+												</p:commandLink>
+											</h:panelGroup>
+   	                          
+	                                        <p:commandLink  rendered="#{_task.id != null}" 
+	                                        				actionListener="#{monitoramentoControlador.exibirComentarios(_task)}" 
+	                                        				update=":form_comentarios :form_comentarios_demanda" 
+	                                        				onclick="PF('#{_task.className == 'Demanda'?'dialogComentariosDemanda':'dialogComentarios'}').show();">
+	                                            <span class="fa fa-comments monitoramento" style="font-size:1.2em"
+	                                               	  title=" #{_task.numeroDeComentarios} Comentário(s)" >
+	                                           		<span class="badge"><h:outputText value="#{_task.numeroDeComentarios}" rendered="#{_task.numeroDeComentarios > 0}"/></span>	    
+	                                           </span>
+	                                        </p:commandLink>
+	                                        
+	                                        <h:panelGroup rendered="#{_task.id == null}">
+	                                        	<a href="#atividade#{_task.atividadeOrigem}">
+	                                        		<span><i class="fa fa-link"></i></span>
+	                                        	</a>
+	                                        </h:panelGroup> 
+	                                    </p:column>
+	                                    <p:column headerText="Região" width="100" styleClass="hidden-xs" rendered="#{!monitoramentoControlador.visaoSimplificada}">
+	                                        <h:outputText value="#{_task.regiao.descricao}" />
+	                                    </p:column>
+	                                    <p:column headerText="Tipo" resizable="true" width="100" styleClass="hidden-xs" rendered="#{!monitoramentoControlador.visaoSimplificada}">
+	                                        <h:outputText rendered="#{_task.className == 'Atividade'}"
+	                                                      value="#{_task.tipoAtividade.descricao}" />
+	                                        <h:outputText rendered="#{_task.className == 'Demanda'}"
+	                                                      value="#{_task.tipo.label}" />
+	                                    </p:column>
+	                                    <p:column headerText="Label" width="12%" style="word-wrap: normal;white-space:normal;" styleClass="hidden-xs" rendered="#{!monitoramentoControlador.visaoSimplificada}">
+	                                        <h:outputText value="#{_task.labelFormatado}"
+	                                                      title="#{_task.labelFormatado}" />
+	                                    </p:column>
+	                                    <p:column headerText="Descrição" width="50%" style="#{monitoramentoControlador.styleEmVisaoSimplificada()}">
+	                                        <h:outputText id="tip" value="#{_task.descricao}" style="white-space:pre-line;"/>
+	                                        <p:tooltip id="toolTip" for="tip">
+	                                            <h:outputText value="#{monitoramentoControlador.buscaResolucao(_task)}" />
+	                                        </p:tooltip>                                         
+	                                    </p:column>
+	                                    <p:column headerText="Responsável" resizable="true" width="120" style="#{monitoramentoControlador.styleEmVisaoSimplificada()}" 
+	                                              rendered="#{monitoramentoControlador.responsavel == null}">
+	                                        <h:outputText value="#{_task.className == 'Atividade' ? _task.responsavel.sigla : _task.origem.sigla}" />
+	                                        <p:commandLink styleClass="fa fa-users btn-list-view" title="Contatos"
+	                                            action="#{monitoramentoControlador.buscaResponsavel(_task)}"
+														   rendered="#{monitoramentoControlador.possuiEscala(_task)}"
+	                                            oncomplete="PF('dialogContatos').show();"
+	                                            update=":dlgContatos" />                                                   
+	                                    </p:column>
+	                                    <p:column headerText="Status" width="110" styleClass="hidden-xs" style="#{monitoramentoControlador.styleEmVisaoSimplificada()}">
+	                                        <p:inplace disabled="#{(!autenticador.podeAlterarstatus(monitoramentoControlador.modulo)) || _task.className != 'Atividade' || _task.id == null}">
+	                                            <f:facet name="output">
+	                                                <h:outputText value="#{_task.status.label }"/>
+	                                            </f:facet>
+	                                            <f:facet name="input">
+	                                                <!--  Somente para Atividade. Demanda não atera status por esta coluna-->
+	                                                <h:selectOneMenu hideNoSelectionOption="false"
+	                                                                 value="#{_task.status}" style="width:7.5em; display:inline;"
+	                                                                 styleClass="form-control">
+	                                                    <f:selectItems noSelectionValue="Selecione..."
+	                                                                   value="#{factoryEnum.enumStatusAtividade}"
+	                                                                   var="_enumStatusAtividade"
+	                                                                   itemLabel="#{_enumStatusAtividade.label}"
+	                                                                   itemValue="#{_enumStatusAtividade}" />
+	                                                    <p:ajax process="@this" onsuccess="filtrar();"
+	                                                            listener="#{monitoramentoControlador.atualizarAtividade(_task)}"/>
+	
+	                                                </h:selectOneMenu>
+	                                            </f:facet>
+	                                        </p:inplace>
+	                                        <h:panelGroup rendered="#{_task.id == null}">
+	                                        	<a href="#atividade#{_task.atividadeOrigem}">
+	                                        		<span><i class="fa fa-level-up"></i></span>
+	                                        	</a>
+	                                        </h:panelGroup>
+	                                    </p:column>
+	                                </p:dataTable>
+	                            </h:form>
+	                        </div>
+	                        <!-- /.box-body -->
+	                    </div>
+	                    <!-- /.box -->
+	                </div>
+	            </div>
+            
+			</div> <!-- div da margin -->
+        </section>
+        <!-- /.content -->
+        
+        <!-- dlg comentários atividade -->
+        
+        <ui:include src="dlgs/comentario_atividade.xhtml" />
+
+        <!-- dlg comentários demanda -->
+        
+        <ui:include src="dlgs/comentario_demanda.xhtml" />
+
+        <p:dialog id="dlgContatos" header="Contatos" widgetVar="dialogContatos" width="600px">
+            <h:form id="form_contatos">
+            	<div style="height: 400px; overflow-y: auto;">
+	                <p:dataTable id="listaContatos"
+	                             value="#{monitoramentoControlador.listaEscala}"
+	                             var="_escala">
+	                    <p:column headerText="Nome">
+	                        <h:outputText
+	                            value="#{_escala.contato.nome} (#{_escala.contato.orgao.sigla})">
+	                        </h:outputText>
+	                    </p:column>
+	                    <p:column headerText="Telefone">
+	                        <h:outputText value="#{_escala.contato.telefonesTexto}">
+	                        </h:outputText>
+	                    </p:column>
+	                    <p:column headerText="Cargo/Tipo">
+	                        <h:outputText value="#{_escala.contato.cargo}" />/
+	                        <h:outputText value="#{_escala.contato.tipo.descricao}" />
+	                    </p:column>
+	                </p:dataTable>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        
+        
+        <p:dialog header="Informações da atividade" widgetVar="dialogInfo"
+                  id="dialogInfo" width="600px">
+            <h:form id="form_info">
+                <div class="form-group col-md-12">
+                    <h:outputLabel value="Mais informações"
+                                   rendered="#{monitoramentoControlador.taskSelecionada.className == 'Atividade'}" />
+					<div style="height:150px;overflow: auto;" class="form-control">
+                    	<h:outputText  style="white-space:pre-line;" 
+                                     rendered="#{monitoramentoControlador.taskSelecionada.className == 'Atividade'}"
+                                     value="#{monitoramentoControlador.taskSelecionada.maisInformacoes}" />
+					</div>
+                </div>
+            </h:form>
+        </p:dialog>
+
+		<ui:include src="../atividade/dlg_arquivos.xhtml" />
+		<ui:include src="../demanda/dlg_arquivos.xhtml" />
+		
+		<script>
+			$( window ).scroll(function() {
+			    nScrollPosition = $( window ).scrollTop();
+			    if(nScrollPosition>=100){
+			        
+			         $( "#logo_dashboard" ).css( "display", "block" );
+			    }else{
+			    	
+			         $( "#logo_dashboard" ).css( "display", "none" );
+			    }
+			});
+		</script>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,48 @@
+ALTER TABLE Usuario ADD perfil_id BIGINT;
+ALTER TABLE Usuario ADD FOREIGN KEY (perfil_id) REFERENCES Perfil(id);
+ALTER TABLE Usuario DROP COLUMN perfil;
+
+INSERT INTO Perfil VALUES (1,'ADMINISTRADOR');
+INSERT INTO Perfil VALUES (2,'OPERADOR');
+INSERT INTO Perfil VALUES (3,'OBSERVADOR');
+INSERT INTO Perfil VALUES (4,'COORDENADOR');
+INSERT INTO Perfil VALUES (5,'INTEGRACAO_API');
+
+UPDATE Usuario SET perfil_id = 1 WHERE id = 1;
+UPDATE Usuario SET perfil_id = 1 WHERE id = 2;
+UPDATE Usuario SET perfil_id = 3 WHERE id = 3;
+UPDATE Usuario SET perfil_id = 2 WHERE id = 4;
+UPDATE Usuario SET perfil_id = 1 WHERE id = 5;
+
+INSERT INTO Funcionalidade (descricao) VALUES ('api_credenciais_validar');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_regiao_listar');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_regiao_instalacoes');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_regiao_contatos');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_demanda_listar');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_atividade_listar');
+INSERT INTO Funcionalidade (descricao) VALUES ('api_sistema_notificar');
+
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,1);
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,2);
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,3);
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,4);
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,5);
+INSERT INTO Perfil_Funcionalidade (perfil_id, funcionalidade_id) VALUES (5,6);
+
+ALTER TABLE `Local`
+ADD COLUMN `endereco` VARCHAR(255) NULL AFTER `workspace_id`,
+ADD COLUMN `latitude` DOUBLE NULL AFTER `endereco`,
+ADD COLUMN `longitude` DOUBLE NULL AFTER `latitude`;
+
+ALTER TABLE Atividade
+ADD COLUMN `latitude` DOUBLE NULL AFTER `endereco`,
+ADD COLUMN `longitude` DOUBLE NULL AFTER `latitude`;
+
+ALTER TABLE Demanda
+ADD COLUMN `endereco` VARCHAR(255) NULL AFTER `workspace_id`,
+ADD COLUMN `latitude` DOUBLE NULL AFTER `endereco`,
+ADD COLUMN `longitude` DOUBLE NULL AFTER `latitude`;
+
+ALTER TABLE Demanda ADD instalacao_id BIGINT;
+ALTER TABLE Demanda ADD FOREIGN KEY (instalacao_id) REFERENCES `Local`(id);
+

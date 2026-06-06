@@ -1,0 +1,1 @@
+ALTER TABLE `Demanda` ADD `chaveEstrangeira` VARCHAR(255) NOT NULL AFTER `chaveEstrangeira`;

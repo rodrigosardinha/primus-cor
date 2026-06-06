@@ -1,0 +1,311 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/templates/olimpo_padrao_edit_gmaps.xhtml">
+
+    <ui:param name="header1" value="Cadastro de Atividades"/>
+    <ui:param name="header2" value="Edição"/>
+    <ui:param name="link" value="atividade"/>
+    <ui:param name="localizacao" value="Cadastro de Atividades"/>
+    <ui:define name="content">
+        <!-- Full Width Column -->
+        <!-- Main content -->
+
+        <section class="content">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="box">
+                        <!-- form start -->
+                        <h:messages styleClass="mensagem_erro"/>
+                        <h:form role="form" id="form_atividade" prependId="false">
+                            <h:inputHidden id="latitude" value="#{manterAtividadeControlador.atividade.latitude}"/>
+                            <h:inputHidden id="longitude" value="#{manterAtividadeControlador.atividade.longitude}"/>
+
+                            <div class="box-body">
+
+                                <div class="form-group col-md-2">
+                                    <div>
+                                        <h:outputLabel for="inicio" value="Início"/>
+                                    </div>
+                                    <p:calendar id="inicio" required="true"
+                                                requiredMessage="o Campo Início é obrigatório"
+                                                styleClass="cor_fonte_padrao"
+                                                pattern="#{manterAtividadeControlador.origem.equals('programacao_edit')?'HH:mm':'dd/MM/yyyy HH:mm'}"
+                                                timeOnly="#{manterAtividadeControlador.origem.equals('programacao_edit')}"
+                                                value="#{manterAtividadeControlador.atividade.inicio}">
+                                    </p:calendar>
+                                </div>
+
+                                <div class="form-group col-md-2">
+                                    <div>
+                                        <h:outputLabel for="fim" value="Fim"/>
+                                    </div>
+                                    <p:calendar id="fim"
+                                                pattern="#{manterAtividadeControlador.origem.equals('programacao_edit')?'HH:mm':'dd/MM/yyyy HH:mm'}"
+                                                timeOnly="#{manterAtividadeControlador.origem.equals('programacao_edit')}"
+                                                styleClass="cor_fonte_padrao"
+                                                value="#{manterAtividadeControlador.atividade.fim}">
+                                    </p:calendar>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <h:outputLabel value="Tipo de Atividade" for="tipoAtividade"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false"
+                                                     id="tipoAtividade"
+                                                     value="#{manterAtividadeControlador.atividade.tipoAtividade}"
+                                                     styleClass="form-control" converter="#{entityConverter}">
+                                        <f:selectItem itemLabel="Nenhuma" noSelectionOption="true"
+                                                      value="#{null}"/>
+                                        <f:selectItems
+                                                value="#{autenticador.usuario.workspaceSelecionado.tiposDeAtividade}"
+                                                var="_tpAtividade" itemLabel="#{_tpAtividade.descricao}"
+                                                itemValue="#{_tpAtividade}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <p:outputLabel value="Criticidade" for="criticidade"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="criticidade"
+                                                     value="#{manterAtividadeControlador.atividade.criticidade}"
+                                                     required="true"
+                                                     requiredMessage="Selecione a criticidade da atividade."
+                                                     styleClass="#{component.valid?'':'ui-state-error ui-inputfield'} form-control">
+                                        <f:selectItem itemLabel="..."/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{factoryEnum.enumCriticidade}"
+                                                       var="_criticidade" itemLabel="#{_criticidade.label}"
+                                                       itemValue="#{_criticidade}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="form-group col-md-12">
+                                    <h:outputLabel value="Descrição" for="descricao"/>
+                                    <h:inputTextarea styleClass="form-control" id="descricao" rows="3"
+                                                     required="true"
+                                                     requiredMessage="O campo Descrição é obrigatório"
+                                                     value="#{manterAtividadeControlador.atividade.descricao}"/>
+                                </div>
+
+                                <div class="row"/>
+
+                                <div class="form-group col-md-12">
+                                    <h:outputLabel value="Região" for="regiao"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="regiao"
+                                                     value="#{manterAtividadeControlador.atividade.regiao}"
+                                                     styleClass="form-control" converter="#{entityConverter}">
+                                        <f:selectItem itemLabel="Nenhuma" noSelectionOption="true"
+                                                      value="#{null}"/>
+                                        <f:selectItems
+                                                value="#{autenticador.usuario.workspaceSelecionado.regioes}"
+                                                var="_regiao" itemLabel="#{_regiao.descricao}"
+                                                itemValue="#{_regiao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="row"/>
+
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <p:outputLabel value="Labels" for="labels"/>
+                                        <h:panelGroup id="panelLabels">
+                                            <p:autoComplete id="labels" multiple="true" style="width:100%"
+                                                            value="#{manterAtividadeControlador.atividade.labelsList}"
+                                                            completeMethod="#{manterAtividadeControlador.completeLabels}"
+                                                            var="_label" itemLabel="#{_label.descricao}"
+                                                            itemValue="#{_label}" maxResults="10" forceSelection="true"
+                                                            emptyMessage="Nenhum registro encontrado."
+                                                            converter="#{labelConverter}">
+                                            </p:autoComplete>
+                                        </h:panelGroup>
+
+                                        <p:commandLink
+                                                process="labels"
+                                                styleClass="fa fa-tags " title="Labels"
+                                                style="float:right; margin-top:-28px; margin-right:8px;"
+                                                oncomplete="PF('dialogLabels').show();"
+                                                update=":form_labels"/>
+                                    </div>
+                                </div>
+
+                                <div class="row"/>
+
+                                <br/>
+
+                                <div class="form-group col-md-12">
+                                    <h:outputLabel value="Mais informações" for="maisInformacao"/>
+                                    <h:inputTextarea styleClass="form-control" id="maisInformacao" rows="4"
+                                                     value="#{manterAtividadeControlador.atividade.maisInformacoes}"/>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <h:outputLabel value="Responsável" for="responsavel"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="responsavel"
+                                                     value="#{manterAtividadeControlador.atividade.responsavel}"
+                                                     styleClass="form-control" converter="#{orgaoConverter}">
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterAtividadeControlador.obterOrgaos()}"
+                                                       var="_orgao" itemLabel="#{_orgao.sigla} - #{_orgao.nome}"
+                                                       itemValue="#{_orgao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <h:outputLabel value="Instalação" for="instalacao"/>
+                                    <h:selectOneMenu hideNoSelectionOption="false" id="instalacao"
+                                                     value="#{manterAtividadeControlador.atividade.instalacao}"
+                                                     styleClass="form-control" converter="#{entityConverter}">
+                                        <f:selectItem itemLabel="Nenhuma" noSelectionOption="true"
+                                                      value="#{null}"/>
+                                        <f:selectItems noSelectionValue="Selecione..."
+                                                       value="#{manterAtividadeControlador.obterInstalacoes()}"
+                                                       var="_instalacao" itemLabel="#{_instalacao.descricao}"
+                                                       itemValue="#{_instalacao}"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="row"/>
+
+                                <div class="col-md-4">
+                                    <p:commandLink id="btn_novo_documento" process="@this"
+                                                   title="Adicionar arquivo"
+                                                   onclick="document.getElementById('enviar_documento_input').click();">
+                                                    <span class="btn btn-primary btn-xs"><i
+                                                            class="fa fa-plus-circle"/> Novo Arquivo  </span>
+                                    </p:commandLink>
+
+                                    <p:commandLink onclick="PF('dialogArquivosDoWorkspace').show();" process="@this">
+                                        <span class="btn btn-primary btn-xs"><i
+                                                class="fa fa-plus-circle"/> Selecionar do Workspace  </span>
+                                    </p:commandLink>
+                                </div>
+
+                                <div class="row"/>
+
+                                <div class="col-md-12">
+
+                                    <p:fileUpload id="enviar_documento" style="display: none ;"
+                                                  fileUploadListener="#{manterAtividadeControlador.novoArquivo}"
+                                                  label="Selecione"
+                                                  auto="true"
+                                                  dragDropSupport="false"
+                                                  multiple="true"
+                                                  widgetVar="enviarDocumento"
+                                                  update="tabela_arquivos"/>
+
+                                    <p:dataTable id="tabela_arquivos"
+                                                 value="#{manterAtividadeControlador.arquivosOrdenados}" var="_arquivo">
+                                        <p:column headerText="Arquivo">
+                                            <p:inplace id="label" editor="true">
+                                                <h:inputText value="#{_arquivo.label}"/>
+                                            </p:inplace>
+                                        </p:column>
+                                        <p:column headerText="Origem" width="100" style="text-align: center">
+                                            <h:outputText
+                                                    value="#{manterAtividadeControlador.isWorkspace(_arquivo) ? 'Workspace' : 'Upload'}"/>
+                                        </p:column>
+                                        <p:column headerText="Ação" width="100" style="text-align:center">
+                                            <h:outputLink target="_blank" rendered="#{_arquivo.id != null}"
+                                                          value="#{request.contextPath}#{_arquivo.local}">
+	                             			<span class="btn btn-primary btn-info btn-xs"><i
+                                                    class="fa fa-file"/></span>
+                                            </h:outputLink>
+                                            <p:commandLink
+                                                    update="tabela_arquivos :form_arquivos_do_workspace:lista_de_arquivos_workspace"
+                                                    process="@this"
+                                                    action="#{manterAtividadeControlador.removerArquivo(_arquivo)}">
+                                                <span class="btn btn-danger btn-xs"><i class="ion-trash-a"/></span>
+                                            </p:commandLink>
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+
+                                <div class="row"/>
+                                <br/>
+
+                                <div class="form-group col-md-12">
+
+                                    <h:outputLabel for="endereco" value="Endereço"/>
+
+                                    <h:inputText styleClass="form-control" id="endereco" onchange="limparMapa()"
+                                                 value="#{manterAtividadeControlador.atividade.endereco}"/>
+                                </div>
+
+                                <div class="form-group col-xd-6 col-md-12">
+                                    <div id="mapa" class="form-control" style="width:100%;height:350px"/>
+                                </div>
+
+                                <div class="row"/>
+                                <div class="form-group col-md-12" style="margin-top: 4px;">
+                                    <div>
+                                        <h:outputLabel for="observacao" value="Observação"/>
+                                    </div>
+                                    <h:inputTextarea styleClass="form-control" id="observacao"
+                                                     rows="4"
+                                                     value="#{manterAtividadeControlador.atividade.observacao}"/>
+                                </div>
+                            </div>
+                            <!-- /.box-body -->
+
+                            <div class="box-footer">
+                                <h:commandLink action="#{manterAtividadeControlador.voltar}"
+                                               styleClass="btn btn-default" immediate="true"
+                                               value="Voltar"/>
+                                <h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+                                        action="#{manterAtividadeControlador.salvar()}"
+                                        styleClass="btn btn-primary" value="Salvar"/>
+                                <h:commandLink
+                                        rendered="#{autenticador.podeAdicionarEditar(manterProgramacaoControlador.modulo) and manterAtividadeControlador.origem.equals('programacao_edit')}"
+                                        action="#{manterAtividadeControlador.salvarViaProgramacao()}"
+                                        styleClass="btn btn-primary" value="Salvar na programação"/>
+                            </div>
+                        </h:form>
+
+                    </div>
+                    <!-- /.box -->
+                </div>
+            </div>
+
+            <ui:include src="../../segura/atividade/dlg_arquivos_do_workspace.xhtml"/>
+
+        </section>
+        <!-- /.content -->
+
+
+        <p:dialog header="Labels" id="dlgLabels" widgetVar="dialogLabels"
+                  width="600px" modal="true">
+            <h:form id="form_labels">
+                <div style="height: 400px; overflow-y: auto;">
+                    <p:selectManyCheckbox id="grid"
+                                          value="#{manterAtividadeControlador.labelsSelecionados}"
+                                          layout="pageDirection" converter="#{labelConverter}">
+                        <f:selectItems
+                                value="#{manterAtividadeControlador.listaLabelsNovos()}"
+                                var="label" itemLabel="#{label.descricao}" itemValue="#{label}"/>
+                    </p:selectManyCheckbox>
+                </div>
+                <div class="box-footer">
+                    <p:commandLink
+                            rendered="#{autenticador.podeAdicionarEditar(manterAtividadeControlador.modulo)}"
+                            action="#{manterAtividadeControlador.salvarLabels()}"
+                            oncomplete="PF('dialogLabels').hide();"
+                            update=":form_atividade:panelLabels"
+                            styleClass="btn btn-primary" value="Salvar"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+
+        <script type="text/javascript" defer="defer">
+            initialize('mapa');
+            marcar(document.getElementById('latitude').value, document.getElementById('longitude').value);
+            initAutocomplete();
+        </script>
+
+    </ui:define>
+
+</ui:composition>

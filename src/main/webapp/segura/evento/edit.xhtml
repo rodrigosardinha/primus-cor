@@ -1,0 +1,85 @@
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:s="http://jboss.com/products/seam/taglib"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/templates/olimpo_padrao_edit.xhtml">
+
+	<ui:param name="header1" value="Cadastro de eventos" />
+	<ui:param name="header2" value="Edição" />
+	<ui:param name="link" value="evento" />
+	<ui:param name="localizacao"
+		value="Cadastro de Eventos" />
+
+	<ui:define name="content">
+		<!-- Full Width Column -->
+		<!-- Main content -->
+		<section class="content">
+
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<!-- form start -->
+					<h:form role="form" id="form_evento">
+						<h:messages />
+
+						<div class="box-body">
+							<div class="form-group">
+								<h:outputLabel value="Título" for="titulo" />
+								<h:inputText styleClass="form-control" id="titulo"
+									value="#{manterEventoControlador.evento.titulo}" />
+							</div>
+
+							<div class="form-group">
+								<h:outputLabel value="Instalação" for="instalacao" />
+								<h:selectOneMenu hideNoSelectionOption="false" id="instalacao"
+									value="#{manterEventoControlador.evento.instalacao}"
+									styleClass="form-control" converter="#{localConverter}">
+									<f:selectItems noSelectionValue="Selecione..."
+										value="#{manterEventoControlador.obterInstalacoes()}"
+										var="_instalacao" itemLabel="#{_instalacao.descricao}"
+										itemValue="#{_instalacao}" />
+								</h:selectOneMenu>
+							</div>
+
+							<div class="form-group">
+								<div style="width: 100px">
+									<h:outputLabel for="inicio" value="Inicia em" />
+								</div>
+								<p:calendar id="inicio"
+									value="#{manterEventoControlador.evento.inicio}"
+									pattern="dd/MM/yyyy HH:mm:ss" />
+							</div>
+
+							<div class="form-group">
+								<div style="width: 100px">
+									<h:outputLabel for="fim" value="Termina em" />
+								</div>
+								<p:calendar id="fim"
+									value="#{manterEventoControlador.evento.fim}"
+									pattern="dd/MM/yyyy HH:mm:ss" styleClass="cor_fonte_padrao" />
+							</div>
+
+						</div>
+						<!-- /.box-body -->
+
+						<div class="box-footer">
+							<h:link outcome="evento" styleClass="btn btn-default"
+								value="Voltar" />
+							<h:commandLink action="#{manterEventoControlador.salvar()}"
+								styleClass="btn btn-primary" value="Salvar" />
+						</div>
+					</h:form>
+
+				</div>
+				<!-- /.box -->
+			</div>
+		</div>
+
+		</section>
+		<!-- /.content -->
+	</ui:define>
+</ui:composition>
